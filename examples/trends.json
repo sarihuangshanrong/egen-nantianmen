@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "start": "2026-12-01T00:00:00.000Z",
+  "windowSeconds": 3600,
+  "grant": {"tenant": "demo-a", "root": "G7", "asset": "D", "recipient": "partner-a", "unit": "copy", "limit": 100, "source": "issuer", "receiptSource": "receiver"},
+  "windows": [
+    [
+      {"type": "request", "id": "a-1", "tenant": "demo-a", "root": "G7", "source": "external", "asset": "D", "recipient": "partner-b", "unit": "copy", "units": 1, "gate": true},
+      {"type": "request", "id": "a-2", "tenant": "demo-a", "root": "G7", "source": "external", "asset": "D", "recipient": "partner-a", "unit": "copy", "units": 1, "gate": true},
+      {"type": "request", "id": "a-3", "tenant": "demo-a", "root": "G7", "source": "external", "asset": "D", "recipient": "partner-a", "unit": "copy", "units": 1, "gate": true},
+      {"type": "request", "id": "a-4", "tenant": "demo-a", "root": "G7", "source": "external", "asset": "D", "recipient": "partner-a", "unit": "copy", "units": 1, "gate": true}
+    ],
+    [
+      {"type": "request", "id": "b-1", "tenant": "demo-a", "root": "G7", "source": "external", "asset": "D", "recipient": "partner-b", "unit": "copy", "units": 1, "gate": true},
+      {"type": "request", "id": "b-2", "tenant": "demo-a", "root": "G7", "source": "external", "asset": "D", "recipient": "partner-b", "unit": "copy", "units": 1, "gate": true},
+      {"type": "request", "id": "b-3", "tenant": "demo-a", "root": "G7", "source": "external", "asset": "D", "recipient": "partner-a", "unit": "copy", "units": 1, "gate": true},
+      {"type": "request", "id": "b-4", "tenant": "demo-a", "root": "G7", "source": "external", "asset": "D", "recipient": "partner-a", "unit": "copy", "units": 1, "gate": true},
+      {"type": "request", "id": "b-5", "tenant": "demo-a", "root": "G7", "source": "external", "asset": "D", "recipient": "partner-a", "unit": "copy", "units": 1, "gate": true},
+      {"type": "request", "id": "b-6", "tenant": "demo-a", "root": "G7", "source": "external", "asset": "D", "recipient": "partner-a", "unit": "copy", "units": 1, "gate": true},
+      {"type": "request", "id": "b-7", "tenant": "demo-a", "root": "G7", "source": "external", "asset": "D", "recipient": "partner-a", "unit": "copy", "units": 1, "gate": true},
+      {"type": "request", "id": "b-8", "tenant": "demo-a", "root": "G7", "source": "external", "asset": "D", "recipient": "partner-a", "unit": "copy", "units": 1, "gate": true},
+      {"type": "queue", "messageId": "msg-2", "jobId": "a-2", "checkpoint": "dispatch", "route": {"account": "demo-a", "grantId": "G7", "destination": "partner-a"}, "dataset": "D", "unit": "copy", "parts": [1]}
+    ],
+    [
+      {"type": "request", "id": "c-1", "tenant": "demo-a", "root": "G7", "source": "external", "asset": "D", "recipient": "partner-b", "unit": "copy", "units": 1, "gate": true},
+      {"type": "request", "id": "c-2", "tenant": "demo-a", "root": "G7", "source": "external", "asset": "D", "recipient": "partner-b", "unit": "copy", "units": 1, "gate": true},
+      {"type": "request", "id": "c-3", "tenant": "demo-a", "root": "G7", "source": "external", "asset": "D", "recipient": "partner-b", "unit": "copy", "units": 1, "gate": true},
+      {"type": "request", "id": "c-4", "tenant": "demo-a", "root": "G7", "source": "external", "asset": "D", "recipient": "partner-b", "unit": "copy", "units": 1, "gate": true},
+      {"type": "request", "id": "c-5", "tenant": "demo-a", "root": "G7", "source": "external", "asset": "D", "recipient": "partner-a", "unit": "copy", "units": 1, "gate": true},
+      {"type": "request", "id": "c-6", "tenant": "demo-a", "root": "G7", "source": "external", "asset": "D", "recipient": "partner-a", "unit": "copy", "units": 1, "gate": true},
+      {"type": "request", "id": "c-7", "tenant": "demo-a", "root": "G7", "source": "external", "asset": "D", "recipient": "partner-a", "unit": "copy", "units": 1, "gate": true},
+      {"type": "request", "id": "c-8", "tenant": "demo-a", "root": "G7", "source": "external", "asset": "D", "recipient": "partner-a", "unit": "copy", "units": 1, "gate": true},
+      {"type": "queue", "messageId": "msg-3", "jobId": "b-1", "checkpoint": "dispatch", "route": {"account": "demo-a", "grantId": "G7", "destination": "partner-b"}, "dataset": "D", "unit": "copy", "parts": [1]}
+    ]
+  ]
+}
