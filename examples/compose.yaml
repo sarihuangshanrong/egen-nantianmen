@@ -1,0 +1,17 @@
+name: nantianmen-demo
+services:
+  demo:
+    image: node:22.15.0-alpine
+    pull_policy: never
+    network_mode: none
+    read_only: true
+    user: node
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    working_dir: /demo
+    volumes:
+      - ../scripts:/demo/scripts:ro
+      - ../src:/demo/src:ro
+      - ../examples:/demo/examples:ro
+      - ../docs/assets:/demo/docs/assets:ro
+    command: ["node", "scripts/console.mjs", "--stdout"]

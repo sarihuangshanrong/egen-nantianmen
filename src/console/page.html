@@ -37,6 +37,7 @@
     <nav aria-label="视图 / Views">
       <button id="map-view" aria-pressed="true"><svg class="icon"><use href="#i-shield"/></svg><span data-zh="防御态势" data-en="Overview"></span></button>
       <button id="audit-view" aria-pressed="false"><svg class="icon"><use href="#i-audit"/></svg><span data-zh="交付审计" data-en="Delivery review"></span></button>
+      <button id="review-view" hidden aria-pressed="false"><svg class="icon"><use href="#i-review"/></svg><span data-zh="情报复核" data-en="Intelligence"></span></button>
       <button id="scope" aria-haspopup="dialog"><svg class="icon"><use href="#i-key"/></svg><span data-zh="授权边界" data-en="Grant scope"></span></button>
     </nav>
     <div class="actions">
@@ -103,6 +104,22 @@
       </section>
     </aside>
   </main>
+  <main id="review-page" hidden>
+    <div class="eyebrow" data-zh="OBSERVER / 独立合成样例" data-en="OBSERVER / INDEPENDENT SYNTHETIC EXAMPLES"></div>
+    <h1 data-zh="情报复核" data-en="Intelligence review"></h1>
+    <div class="review-grid">
+      <section class="review-card">
+        <h2><svg class="icon"><use href="#i-receipt"/></svg><span data-zh="通报记录" data-en="Report history"></span></h2>
+        <div id="updates"></div>
+      </section>
+      <section class="review-card" id="assessment" aria-live="polite"></section>
+    </div>
+    <section class="review-card" id="comparison">
+      <h2><svg class="icon"><use href="#i-audit"/></svg><span data-zh="拒绝比例对照" data-en="Denial share"></span></h2>
+      <div id="periods"></div>
+      <p class="note" data-zh="独立流量样例。前两段操作量翻倍，拒绝比例持平。第三段比例上升，无法据此判断攻击次数。" data-en="Separate traffic example. Volume doubles at a flat share, then the share rises. Attack counts remain unknown."></p>
+    </section>
+  </main>
   <footer>
     <span data-zh="仅回放合成记录，未连接业务系统。" data-en="Synthetic replay only. No live systems connected."></span>
     <span>Nantianmen · Observer v1</span>
@@ -115,6 +132,7 @@
     <div id="grant-body"></div>
   </dialog>
   <script type="application/json" id="reports">@@REPORTS@@</script>
+  <script type="application/json" id="insights">@@INSIGHTS@@</script>
   <script>@@SCRIPT@@</script>
 </body>
 </html>

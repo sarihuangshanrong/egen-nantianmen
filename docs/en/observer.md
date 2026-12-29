@@ -28,6 +28,25 @@ In **Mixed activity**, choose **#03** or **#04** under **Attack drill**. The red
 
 The event log uses one-based row numbers. Open **Raw event** to see the zero-based JSON path. The summary shows the final state. Each row shows the state immediately after that event. **Export JSON** saves the entire selected report, including events hidden by the filter.
 
+## Review intelligence and volume
+
+Open **Intelligence** in the built-in demo. Select rows 03, 04, 06 and 07. The review count moves from 0 to 1 to 2 and stays at 2 after a stale update. Each step uses only evidence available at that point. The [separate volume example](trends.md) shows the share of first decisions denied. There is no established causal link between the two examples.
+
+**Export JSON** on this page saves the [correction history](intelligence.md#replay-corrections-offline), all intermediate snapshots and the comparison windows. The page numbers rows from one. JSON source indexes start at zero. Custom records omit both built-in analyses.
+
+## Package the standalone page
+
+The default Node command above creates the whole demo. Share the resulting HTML alone for local viewing without Node. The generator exits immediately. Close the tab and delete the file and any downloads to clean up.
+
+For a container rehearsal, use the [one-shot Compose service](../../examples/compose.yaml) with a running container engine and an already available local `node:22.15.0-alpine` image. Run from the project root. Choose an unused output path because shell redirection can replace an existing file.
+
+```sh
+docker compose -f examples/compose.yaml config --quiet
+docker compose -f examples/compose.yaml run --rm -T demo > nantianmen.html
+```
+
+The container reads project inputs through read-only mounts, runs without a network and sends HTML to standard output. Open the file only after a successful exit. The command removes the container. No server, port or persistent volume is needed. Verify that the page matches the local build from `node scripts/console.mjs --stdout`. Container runtime verification is pending.
+
 ## Run the report
 
 Use Node.js 22.15 or later in the repository root. Omit the path to use the [mixed example](../../examples/observer.json).

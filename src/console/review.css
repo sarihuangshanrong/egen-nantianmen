@@ -1,0 +1,43 @@
+#review-page { max-width: 1240px; margin: auto; padding: 28px var(--gutter); }
+#review-page h1 { margin-bottom: 22px; }
+.review-grid, #periods { display: grid; gap: 20px; }
+.review-grid { grid-template-columns: minmax(320px, .82fr) minmax(0, 1.18fr); }
+.review-card { padding: 21px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(115deg, #101f33, var(--surface)); }
+#updates { margin-top: 14px; }
+.update-row { width: 100%; min-height: 52px; padding: 7px 11px; display: grid; align-items: center; text-align: start; gap: 8px; grid-template-columns: 27px 1fr 36px auto; color: var(--muted); font-size: 13px; border-radius: 7px; }
+.update-row span:first-child { color: var(--text); font: 14px var(--mono); }
+.update-row small { font: 12px var(--mono); }
+.update-row:hover { background: var(--raised); }
+.update-row[aria-pressed=true] { background: #14383f; box-shadow: inset 3px 0 var(--aqua); color: var(--aqua); }
+#assessment h2 .badge { margin-left: auto; }
+.review-reason { color: var(--sub); font-size: 14px; margin: 15px 0 19px; }
+.finding { display: flex; align-items: center; justify-content: space-between; gap: 9px; border-top: 1px solid var(--line); padding: 11px 0; font-size: 14px; }
+.finding-source { display: block; font: 12px/1.5 var(--mono); color: var(--sub); margin-top: 3px; overflow-wrap: anywhere; }
+.changed { color: var(--cyan); margin-left: 11px; font-weight: 450; }
+#assessment summary { cursor: pointer; color: var(--aqua); margin-top: 13px; font-size: 13px; }
+#assessment pre { margin-top: 8px; }
+#comparison { margin-top: 20px; }
+#periods { grid-template-columns: repeat(3, 1fr); gap: 4%; margin: 14px 0 19px; color: var(--sub); font-size: 13px; }
+#periods small { font: 12px var(--mono); }
+.period-value { display: flex; justify-content: space-between; align-items: center; margin: 3px 0 8px; }
+.period-value strong { font-size: 24px; color: var(--text); }
+.period-track { height: 6px; border-radius: 8px; overflow: hidden; background: var(--edge); }
+.period-track span { display: block; height: 100%; background: linear-gradient(90deg, var(--azure), var(--aqua)); }
+@media (min-width: 921px) and (max-width: 1220px) {
+  .masthead .flag { display: none; }
+  .masthead nav { gap: 7px; }
+  .masthead nav button { padding: 0 3px; font-size: 13px; }
+  .masthead nav .icon { display: none; }
+}
+@media (max-width: 740px) {
+  .review-grid, #periods { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .review-card { padding: 15px; }
+  .update-row { padding: 6px; min-height: 44px; gap: 4px; grid-template-columns: 21px 1fr 22px auto; }
+  .update-row span:first-child { font-size: 12px; }
+  .masthead nav { gap: 0; justify-content: space-between; }
+  .masthead nav .icon { display: none; }
+}
+@media (max-width: 420px) {
+  .masthead nav button { font-size: 11px; }
+  .update-row .badge { padding: 3px 5px; font-size: 11px; }
+}

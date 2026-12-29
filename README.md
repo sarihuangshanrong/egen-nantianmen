@@ -26,4 +26,6 @@ node scripts/console.mjs
 
 Open the printed file URL. Select event 03 to see why a request for 50 copies exceeded the remaining 40. Switch between four examples, review the original events or export the report.
 
+Open **Intelligence** to see which conclusions lose support after a correction. The page also compares denial shares across three synthetic windows.
+
 [Observer guide](docs/en/observer.md) · [Replay your own synthetic records](docs/en/replay.md) · [Run the tests](CONTRIBUTING.md)

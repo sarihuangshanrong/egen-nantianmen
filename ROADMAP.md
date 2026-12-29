@@ -2,7 +2,7 @@
 
 **English** · [简体中文](ROADMAP.zh-CN.md) · [Project home](README.md) · [Documentation](docs/README.md)
 
-**Current state** · The [12 decision examples](examples/contract.test.mjs) and [replay tests](test/replay.test.mjs) pass. [Three synthetic interfaces](examples/queue.json) share the same decision logic. The [single-host ledger](docs/en/replay.md#replay-across-processes) passes concurrency and restart tests. [Receipt review](docs/en/replay.md#review-receipt-disputes) passes offline checks. The [bilingual Observer console](docs/en/observer.md) traces decisions to offline evidence. [Window comparisons](docs/en/trends.md) separate volume changes from changes in policy denials. The [intelligence replay](docs/en/intelligence.md#replay-corrections-offline) traces corrections and retractions. Next, package the demo.
+**Current state** · The [12 decision examples](examples/contract.test.mjs) and [replay tests](test/replay.test.mjs) pass. [Three synthetic interfaces](examples/queue.json) share the same decision logic. The [single-host ledger](docs/en/replay.md#replay-across-processes) passes concurrency and restart tests. [Receipt review](docs/en/replay.md#review-receipt-disputes) passes offline checks. The [bilingual Observer console](docs/en/observer.md) traces decisions to offline evidence. [Window comparisons](docs/en/trends.md) separate volume changes from changes in policy denials. The [intelligence replay](docs/en/intelligence.md#replay-corrections-offline) traces corrections and retractions. The portable HTML works offline. Container execution is still pending.
 
 M0 through M5 describe the proposed order of work. Change a milestone's status when the acceptance criteria are met and evidence is available. Release dates and versions remain open.
 
@@ -27,13 +27,17 @@ M0 through M5 describe the proposed order of work. Change a milestone's status w
 | 4 · Verified | [Offline Console demo](docs/en/observer.md) | Start from a clean copy with one command and inspect bilingual results for legitimate, prohibited and missing-evidence cases. No credentials, network requests or actions. |
 | 5a · Verified | [Compare synthetic windows](docs/en/trends.md) | Separate volume from the denial share, remove retries and withhold comparisons where evidence is missing. |
 | 5b · Verified | [Corrections to intelligence](test/intelligence.test.mjs) | Deduplicate attributed offline reports, trace corrections to the affected claims and verify that independent conclusions and normal controls survive. |
-| 6 · Next | Demo packaging and M3 preparation | Verify startup, shutdown and cleanup on one host. Freeze controls, metrics and authority budgets. Defer AI benefit claims until independent blind testing. |
+| 6a · Verified locally | [Portable demo](docs/en/observer.md#package-the-standalone-page) | Open the standalone file offline, inspect corrections and windows, export evidence and clean up. |
+| 6b · Config checked | [Compose rehearsal](examples/compose.yaml) | With a local image and engine, verify generation, exit, output parity and cleanup. |
+| 6c · Next offline | M3 preparation | Freeze controls, metrics and authority budgets. Defer AI benefit claims until independent blind testing. |
 
 Select one reproducible gap per iteration. Record user outcomes before and after, remaining uncertainty and the next check. Fix unauthorized actions, disrupted work and false success claims first. Reprioritize every four accepted increments. Continue offline when live access lacks authorization. If no useful hypothesis remains, stop changing code and document why.
 
 **First four increments** · The command, two adapters, local shared ledger and receipt review are reproducible. A frozen ledger previously hid which operation needed review. Users can now trace the dispute and verify recovery. This made transfer the next question to test. Real identity checks, multi-host consistency and production response remain unverified.
 
 **Increments five through eight** · A queue adapter reused the decision core. Observer and its offline console now distinguish denials from proven outcomes. The window comparison shows that twice as many denials can reflect volume alone. A repeated log initially hid a missing check in a later window. A regression test now keeps that share unknown. Prioritize corrections to evidence before packaging. No live attack detection or AI benefit has been demonstrated.
+
+**Increments nine through twelve** · The map now traces simulated denials to individual events. An observation on the same channel clears the warning. Independent sources keep two assessments supported after withdrawal. The standalone file brings both reviews together while keeping unrelated examples out of custom traces. Prioritize frozen evaluation controls over additional visual work. Check container execution separately when a local runtime is available.
 
 ## Deployment modes
 

@@ -28,6 +28,25 @@ node scripts/console.mjs examples/queue.json --out queue-review.html
 
 页面行号从 1 开始，点击「原始事件」可查看从 0 开始的 JSON 路径。顶部汇总显示最终状态，每行显示该事件刚发生后的状态。「导出 JSON」保存当前样例的完整报告，包括筛选时隐藏的事件。
 
+## 复核情报与流量
+
+在内置演示中打开「情报复核」，依次选择第 03、04、06、07 条。待复核数从 0 变为 1，再升至 2，旧版晚到后维持 2。每步只使用当时可见的证据。下方[独立流量样例](trends.md)展示首次判断的拒绝比例，两个样例之间没有已证实的因果关系。
+
+本页「导出 JSON」会保存[更正历史](intelligence.md#离线复核情报更正)、各步快照及对照窗口。页面行号从 1 开始，JSON 来源下标从 0 开始。自定义记录不会加载两组内置分析。
+
+## 打包单文件演示
+
+上面的默认 Node 命令可以生成完整演示。分发时只需 HTML，查看者无需安装 Node。生成命令执行后立即退出。关闭标签页并删除文件和下载的报告即可清理。
+
+容器演练使用[一次性 Compose 服务](../../examples/compose.yaml)，需要容器引擎运行且本地已有 `node:22.15.0-alpine` 镜像。在项目根目录运行。Shell 重定向可能覆盖已有文件，请选用空闲的输出路径。
+
+```sh
+docker compose -f examples/compose.yaml config --quiet
+docker compose -f examples/compose.yaml run --rm -T demo > nantianmen.html
+```
+
+容器通过只读挂载读取项目输入，断网运行，将 HTML 写到标准输出。命令成功退出后再打开文件。容器随命令结束移除，无需运行服务器、开放端口或持久化卷。可与本机 `node scripts/console.mjs --stdout` 的输出逐字节比较。容器实际运行仍待验证。
+
 ## 运行报告
 
 在仓库根目录使用 Node.js 22.15 或更高版本。省略路径时读取[综合样例](../../examples/observer.json)。

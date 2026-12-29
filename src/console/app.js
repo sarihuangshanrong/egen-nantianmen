@@ -1,5 +1,7 @@
 "use strict";
 
+const insights = JSON.parse(document.querySelector("#insights").textContent);
+let reviewIndex = insights ? insights.intel.history.length - 1 : 0;
 const reports = JSON.parse(document.querySelector("#reports").textContent);
 const byId = id => document.getElementById(id);
 const t = (zh, en) => document.documentElement.lang === "zh-CN" ? zh : en;
@@ -177,7 +179,7 @@ function control(id, symbol, label) {
 
 function sceneTools() {
   const audit = document.body.dataset.view === "audit";
-  patrol.pause(still || audit);
+  patrol.pause(still || document.body.dataset.view !== "map");
   document.body.classList.toggle("still", still);
   byId("title").textContent = audit ? t("交付审计", "Delivery review") : t("防御态势", "Defense overview");
   document.title = t("南天门 · ", "Nantianmen · ") + byId("title").textContent;
@@ -193,11 +195,19 @@ function expandMap(value) {
 
 function view(name) {
   document.body.dataset.view = name;
-  for (const tab of ["map", "audit"]) byId(tab + "-view").setAttribute("aria-pressed", name === tab);
+  document.querySelector(".workspace").hidden = name === "review";
+  byId("review-page").hidden = name !== "review";
+  byId("scope").hidden = name === "review";
+  for (const tab of ["map", "audit", "review"]) byId(tab + "-view").setAttribute("aria-pressed", name === tab);
   expandMap(false);
   if (name === "map") arrangeScene();
+  if (name === "review") renderReview();
 }
 
+if (insights) {
+  byId("review-view").hidden = false;
+  byId("review-view").onclick = () => view("review");
+}
 byId("map-view").onclick = () => view("map");
 byId("audit-view").onclick = () => view("audit");
 byId("gate").onclick = byId("scope").onclick = showGrant;
@@ -447,6 +457,7 @@ function render() {
   renderOverview();
   renderEvents();
   renderDetail();
+  if (document.body.dataset.view === "review") renderReview();
 }
 
 function loadCase(name) {
@@ -470,9 +481,10 @@ byId("jump").onclick = () => {
   renderDetail();
 };
 byId("export").onclick = () => {
+  const review = document.body.dataset.view === "review";
   const link = element("a");
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2) + "\n"], { type: "application/json" }));
-  link.download = "observer-" + scenario + ".json";
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(review ? insights : report, null, 2) + "\n"], { type: "application/json" }));
+  link.download = review ? "intelligence.json" : "observer-" + scenario + ".json";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };

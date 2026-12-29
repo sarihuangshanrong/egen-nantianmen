@@ -110,3 +110,35 @@ test("Console · Attack drill follows a single denial, never a whole channel / �
   assert.equal(report.verifiedPreventions, null);
   assert.deepEqual(report, observe(example));
 });
+
+function insights(html) {
+  return JSON.parse(html.match(/<script type="application\/json" id="insights">([\s\S]*?)<\/script>/)[1]);
+}
+
+test("Demo · Portable output keeps each review tied to the original reports / 可移植复核包", () => {
+  const output = spawnSync(process.execPath, [cli, "--stdout"], { cwd: tmpdir(), encoding: "utf8", maxBuffer: 8_000_000 });
+  assert.equal(output.status, 0, output.stderr);
+  assert.ok(output.stdout.startsWith("<!doctype html>"));
+  const { intel, windows, snapshots } = insights(output.stdout);
+  const readReport = name => {
+    const script = fileURLToPath(new URL("../scripts/" + name + ".mjs", import.meta.url));
+    return JSON.parse(spawnSync(process.execPath, [script], { cwd: tmpdir(), encoding: "utf8" }).stdout);
+  };
+  assert.deepEqual(intel, readReport("intelligence"));
+  assert.deepEqual(windows, readReport("trends"));
+  assert.equal(snapshots.length, intel.history.length);
+  assert.deepEqual(snapshots.map(s => s.needsReview.length), [1, 1, 0, 1, 1, 2, 2]);
+  assert.deepEqual(snapshots.at(-1).assessments, intel.assessments);
+  for (const [i, snapshot] of snapshots.entries()) {
+    for (const claim of snapshot.evidence) assert.ok(claim.sources.every(source => source <= i));
+  }
+  assert.equal(run("--stdout", "extra").status, 1);
+});
+
+test("Demo · Custom traces never include unrelated sample findings / 自定义记录隔离", t => {
+  const path = join(directory(t), "custom.html");
+  const input = fileURLToPath(new URL("../examples/observer.json", import.meta.url));
+  const result = run(input, "--out", path);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(insights(readFileSync(path, "utf8")), null);
+});
