@@ -13,6 +13,7 @@ Start with the roadmap to find the next task. For the current behavior and its l
 | English | 简体中文 | Scope · 内容 |
 | --- | --- | --- |
 | [Roadmap](../ROADMAP.md) | [开发路线图](../ROADMAP.zh-CN.md) | Milestones and acceptance criteria · 里程碑与验收条件 |
+| [Delivery plan](../ROADMAP.md#delivery-plan) | [持续推进计划](../ROADMAP.zh-CN.md#持续推进计划) | Next outcomes and review cadence · 近期交付与复盘节奏 |
 | [Offline replay](en/replay.md) | [离线回放](zh-CN/replay.md) | Input format and evidence gaps · 输入格式与证据缺口 |
 | [Project proposal](en/charter.md) | [立项提案](zh-CN/charter.md) | Goals and hypotheses · 项目目标和待验证假设 |
 | [Product requirements](en/product.md) | [产品需求](zh-CN/product.md) | User outcomes and requirements · 用户目标与需求编号 |

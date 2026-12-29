@@ -93,3 +93,34 @@ test("Core · Concurrent first use shares one ledger / 首次并发建账仍共�
   assert.deepEqual(results.map(r => last(r).decision).sort(), ["deny_limit", "reserved"]);
   assert.deepEqual(results.map(r => r.priorEvents).sort(), [0, 1]);
 });
+
+test("Core · Dispute review survives restarts and stays scoped to one grant / 争议跨重启保留且不影响独立授权", async t => {
+  const submit = workspace(t);
+  const fixture = JSON.parse(readFileSync(new URL("../examples/reconcile.json", import.meta.url)));
+  const [early, original, review, , allowed, completed] = fixture.events;
+  const scoped = events => submit(events, fixture.grant);
+  const disputed = await scoped([early]);
+  assert.equal(disputed.disputes[0].needsRequest, true);
+
+  const independent = { ...fixture.grant, root: "other-grant" };
+  const ok = await submit([original, early].map(e => ({ ...e, root: independent.root })), independent);
+  assert.equal(last(ok).balance.committed, 60);
+  assert.equal(last(ok).balance.frozen, false);
+
+  const held = await scoped([original, { ...review, source: "receiver" }]);
+  assert.equal(held.disputes[0].caseId, disputed.disputes[0].caseId);
+  assert.equal(held.disputes[0].needsRequest, false);
+  assert.equal(last(held).balance.frozen, true);
+  const pair = await Promise.all([scoped([review]), scoped([review])]);
+  assert.deepEqual(pair.map(r => last(r).decision).sort(), ["duplicate", "reconciled"]);
+  for (const result of pair) {
+    assert.deepEqual(last(result).gaps, []);
+    assert.equal(last(result).balance.committed, 60);
+    assert.deepEqual(result.disputes, []);
+  }
+
+  const final = await scoped([allowed, completed, completed]);
+  assert.equal(last(final).balance.committed, 100);
+  assert.equal(last(final).decision, "duplicate");
+  assert.deepEqual(final.pending, []);
+});

@@ -27,7 +27,24 @@ G7 授权交付 100 份，第一笔回执确认已交付 60 份。受委托任�
 | 所有事件 | `type, tenant, root, source` | 来源标签区分通道、签发方和回执方。换标签不会领取新额度。 |
 | `request` | `id, asset, recipient, unit, units, gate` | 布尔值 gate 表示是否存在提交前检查点。重复使用已有预留号且效果参数一致时只查询状态。 |
 | `receipt` | `id, state` | 只支持整笔结算。可选 `committed` 已交付、`never_executed` 确认未执行且不会迟到、`timeout` 仍待核。 |
+| `reconcile` | `id, caseId, evidence, state, asset, recipient, unit, units` | 用独立复核结果纠正一笔争议。终态只允许 `committed` 或 `never_executed`。 |
 | `revoke` | 无附加字段 | 签发方撤权后停止新预留，保留已有记录用于对账。 |
+
+## 复核回执争议
+
+在[乱序样例](../../examples/reconcile.json)中，60 份的回执比请求先到。系统冻结这份授权的新预留。迟到的请求只补齐证据，不能自行解冻。复核确认后，申请 50 份仍会超额 10 份，申请 40 份可完成，最终确认 100 份。
+
+```sh
+node scripts/replay.mjs examples/reconcile.json
+node --test test/reconcile.test.mjs test/store.test.mjs
+```
+
+- 新建合成授权时可额外指定 `grant.reviewSource`。它必须与签发方和回执来源不同。缺席时仅报告争议。已有账本不能事后补签或替换复核方。
+- `pending` 列出预留未结的操作。`disputes` 在启用复核或存在争议时列出操作号、争议编号、原因、已见状态和是否缺少原请求。早到的回执不能作为提交授权。
+- 复核事件必须来自预先指定的来源，匹配租户、根授权、操作号、当前争议编号、资产、接收方、单位与数量。`evidence` 是该授权内一次性使用的证据引用。不能用旧证据处理新争议。
+- 只按已确认量的差额纠正。若修正将超额，报告超出量并保留争议。全部争议关闭后才解除冻结，已撤销的授权继续失效。其他授权独立处理。
+
+[复核测试](../../test/reconcile.test.mjs)只验证合成事实的组合。字符串标签不能认证复核人，也不能证明外部交付真实发生。
 
 ## 对照两种原始格式
 

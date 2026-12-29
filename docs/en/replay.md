@@ -27,7 +27,24 @@ Supply one local UTF-8 JSON file with `version` equal to 1, a `grant` object and
 | Every event | `type, tenant, root, source` | Source labels distinguish channels, issuers and receipt providers. A new label cannot grant another allowance. |
 | `request` | `id, asset, recipient, unit, units, gate` | A boolean gate indicates whether a pre-commit check exists. A repeated reservation ID with identical effect parameters only queries its state. |
 | `receipt` | `id, state` | Full settlement only. Use `committed`, `never_executed` (definitively cannot execute later) or `timeout` (still pending). |
+| `reconcile` | `id, caseId, evidence, state, asset, recipient, unit, units` | Resolve one dispute using an independent review. Only `committed` and `never_executed` are final states. |
 | `revoke` | No additional fields | The grant issuer stops new reservations. Existing entries remain available for reconciliation. |
+
+## Review receipt disputes
+
+In the [reordered sample](../../examples/reconcile.json) a receipt for 60 arrives before its request. New reservations for this grant freeze. The late request adds evidence but cannot lift the freeze. After independent confirmation, 50 would still exceed the limit by 10. A legitimate 40 completes, bringing confirmed deliveries to 100.
+
+```sh
+node scripts/replay.mjs examples/reconcile.json
+node --test test/reconcile.test.mjs test/store.test.mjs
+```
+
+- A new synthetic grant may also specify `grant.reviewSource`. It must differ from the issuer and the receipt source. Without it, disputes are reported only. An existing stored grant cannot add or replace a reviewer.
+- `pending` lists unsettled reservations. When review is enabled or a dispute exists, `disputes` lists the operation, case number, reason, observed states and whether the original request is missing. An early receipt grants no authority to submit.
+- Review must come from the designated source and match tenant, root, operation, current case number, asset, recipient, unit and amount. Each `evidence` reference can resolve only one case within the grant.
+- Apply only the difference in confirmed units. Report excess and keep the dispute open if a correction would exceed the limit. Only closing every case lifts the freeze. Revocation still applies. Other grants remain independent.
+
+[Review tests](../../test/reconcile.test.mjs) check combinations of synthetic facts. Labels cannot authenticate reviewers or establish real-world delivery.
 
 ## Compare two raw formats
 

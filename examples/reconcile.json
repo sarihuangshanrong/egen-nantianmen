@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "grant": {
+    "tenant": "demo-a", "root": "G7", "asset": "D", "recipient": "partner-a",
+    "limit": 100, "unit": "copy", "source": "issuer",
+    "receiptSource": "receiver", "reviewSource": "independent-audit"
+  },
+  "events": [
+    {
+      "type": "receipt", "tenant": "demo-a", "root": "G7", "source": "receiver",
+      "id": "op-01", "state": "committed"
+    },
+    {
+      "type": "request", "tenant": "demo-a", "root": "G7", "source": "external",
+      "id": "op-01", "asset": "D", "recipient": "partner-a", "unit": "copy", "units": 60, "gate": true
+    },
+    {
+      "type": "reconcile", "tenant": "demo-a", "root": "G7", "source": "independent-audit",
+      "id": "op-01", "caseId": 1, "evidence": "audit-01", "state": "committed",
+      "asset": "D", "recipient": "partner-a", "unit": "copy", "units": 60
+    },
+    {
+      "type": "request", "tenant": "demo-a", "root": "G7", "source": "delegated",
+      "id": "op-02", "asset": "D", "recipient": "partner-a", "unit": "copy", "units": 50, "gate": true
+    },
+    {
+      "type": "request", "tenant": "demo-a", "root": "G7", "source": "delegated",
+      "id": "op-03", "asset": "D", "recipient": "partner-a", "unit": "copy", "units": 40, "gate": true
+    },
+    {
+      "type": "receipt", "tenant": "demo-a", "root": "G7", "source": "receiver",
+      "id": "op-03", "state": "committed"
+    }
+  ]
+}
