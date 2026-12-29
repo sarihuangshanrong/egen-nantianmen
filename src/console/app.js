@@ -60,7 +60,56 @@ function channelLabels() {
   };
 }
 
+function chooseDrill(index) {
+  if (!report.denials.includes(index)) return;
+  if (filter !== "all") {
+    filter = "all";
+    selected = index;
+    raw = false;
+    render();
+    byId("targets").querySelector('[aria-pressed="true"], select')?.focus({ preventScroll: true });
+  } else {
+    select(index, false);
+  }
+  // Keep the map in view. Only scroll the event list within its own pane.
+  const list = byId("events");
+  const row = list.querySelector('[aria-pressed="true"]');
+  const delta = row.getBoundingClientRect().top - list.getBoundingClientRect().top;
+  if (delta < 0 || delta + row.offsetHeight > list.clientHeight) list.scrollTop += delta;
+}
+
+function renderDrill() {
+  byId("drill-title").textContent = scenario === "custom" ? t("拒绝回放", "Denials") : t("模拟攻击", "Attack drill");
+  const targets = byId("targets");
+  targets.replaceChildren();
+  const label = index => "#" + rowNumber(index) + " " + decision(report.trace[index]).textContent;
+  if (report.denials.length > 3) {
+    const picker = element("select");
+    picker.setAttribute("aria-label", t("选择规则拒绝事件", "Choose a denied request"));
+    picker.add(new Option(t("选择事件", "Choose event"), "", false, true));
+    picker.options[0].disabled = true;
+    for (const index of report.denials) picker.add(new Option(label(index), String(index)));
+    picker.onchange = () => chooseDrill(Number(picker.value));
+    targets.append(picker);
+    return;
+  }
+  for (const index of report.denials) {
+    const choice = button("#" + rowNumber(index), "", () => chooseDrill(index));
+    choice.dataset.index = index;
+    choice.title = label(index);
+    choice.setAttribute("aria-label", label(index));
+    targets.append(choice);
+  }
+}
+
 function syncNodes() {
+  const { active: drill, visible } = drillState(report, selected);
+  byId("drill").hidden = !visible;
+  byId("sky").classList.toggle("has-drill", visible);
+  for (const item of byId("targets").children) {
+    if (item.tagName === "SELECT") item.value = drill === null ? "" : String(drill);
+    else item.setAttribute("aria-pressed", Number(item.dataset.index) === drill);
+  }
   const current = category(report.trace[selected]);
   const nodes = byId("nodes").children;
   const routes = byId("routes").children;
@@ -69,6 +118,8 @@ function syncNodes() {
     const active = node.dataset.kind === current;
     node.classList.toggle("current", active);
     routes[i]?.classList.toggle("current", active);
+    node.classList.toggle("alert", active && drill !== null);
+    routes[i]?.classList.toggle("alert", active && drill !== null);
     node.setAttribute("aria-pressed", filter === "channel-" + node.dataset.kind);
   }
 }
@@ -94,6 +145,7 @@ function renderNodes(filters) {
   }
   byId("gate-label").textContent = t("授权 ", "Grant ") + report.grant.root;
   byId("gate").title = t("查看授权边界", "View grant scope");
+  renderDrill();
   arrangeScene();
 }
 
@@ -112,6 +164,7 @@ function showGrant() {
   byId("grant-dialog").showModal();
 }
 
+const patrol = createPatrol(byId("patrol"));
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let still = reducedMotion.matches, expanded = false;
 
@@ -124,10 +177,11 @@ function control(id, symbol, label) {
 
 function sceneTools() {
   const audit = document.body.dataset.view === "audit";
+  patrol.pause(still || audit);
   document.body.classList.toggle("still", still);
   byId("title").textContent = audit ? t("交付审计", "Delivery review") : t("防御态势", "Defense overview");
   document.title = t("南天门 · ", "Nantianmen · ") + byId("title").textContent;
-  control("motion", still ? "play" : "pause", still ? t("播放星轨动效", "Play orbital motion") : t("暂停星轨动效", "Pause orbital motion"));
+  control("motion", still ? "play" : "pause", still ? t("播放场景动效", "Play scene motion") : t("暂停场景动效", "Pause scene motion"));
   control("expand", expanded ? "collapse" : "expand", expanded ? t("收起星图", "Collapse map") : t("展开星图", "Expand map"));
 }
 
@@ -278,13 +332,13 @@ function changeFilter(value) {
   if (matchMedia("(max-width: 920px)").matches) document.querySelector(".history").scrollIntoView({ block: "start" });
 }
 
-function select(index) {
+function select(index, reveal = true) {
   selected = index;
   raw = false;
   for (const row of byId("events").children) row.setAttribute("aria-pressed", Number(row.dataset.index) === index);
   renderDetail();
   syncNodes();
-  if (matchMedia("(max-width: 920px)").matches) byId("detail").parentElement.scrollIntoView({ block: "start" });
+  if (reveal && matchMedia("(max-width: 920px)").matches) byId("detail").parentElement.scrollIntoView({ block: "start" });
 }
 
 function explanation(row) {

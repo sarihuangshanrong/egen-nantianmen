@@ -95,3 +95,18 @@ test("Console · The map shares the project emblem, offline theme and motion con
   assert.ok(!html.includes("@@"));
   assert.deepEqual(extract(html).mixed, observe(example));
 });
+
+test("Console · Attack drill follows a single denial, never a whole channel / 演练仅标记选中的拒绝事件", () => {
+  const sky = readFileSync(new URL("../src/console/sky.js", import.meta.url), "utf8");
+  const drill = new Script(sky + "\ndrillState").runInNewContext();
+  const report = observe(example);
+  assert.equal(report.trace[2].source, report.trace[4].source);
+  assert.equal(drill(report, 2).active, 2);
+  assert.equal(drill(report, 3).active, 3);
+  for (const index of [0, 1, 4, 5, 6]) assert.equal(drill(report, index).active, null);
+  const normal = observe({ ...example, events: example.events.slice(0, 2) });
+  assert.equal(drill(normal, 1).visible, false);
+  assert.equal(drill(normal, 1).active, null);
+  assert.equal(report.verifiedPreventions, null);
+  assert.deepEqual(report, observe(example));
+});

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 const read = name => readFileSync(new URL(name, import.meta.url), "utf8").replace(/\r\n?/g, "\n");
 
 export function renderConsole(reports) {
-  const js = [read("sky.js"), read("app.js")].join("\n");
+  const js = [read("sky.js"), read("patrol.js"), read("app.js")].join("\n");
   const logo = readFileSync(new URL("../../docs/assets/logo.png", import.meta.url)).toString("base64");
   const parts = {
     STYLE: [read("theme.css"), read("style.css"), '.emblem{background-image:url("data:image/png;base64,' + logo + '")}'].join("\n"),

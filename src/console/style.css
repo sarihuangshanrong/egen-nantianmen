@@ -16,8 +16,8 @@
 .hint { flex: none; }
 #scene { position: absolute; z-index: -1; inset: 0; --radius: 120px; }
 #scene::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 52%, #02081775 106%); z-index: -1; }
-#routes, #stars { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; }
-#routes { z-index: -1; }
+#routes, #stars, #patrol { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; }
+#routes, #patrol { z-index: -1; }
 [data-kind=external] { --tint: var(--azure); }
 [data-kind=queue] { --tint: var(--violet); }
 [data-kind=delegated] { --tint: var(--aqua); }
@@ -51,7 +51,34 @@
 .node-label { position: absolute; top: calc(100% + 11px); left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; width: max-content; max-width: 16vw; font-size: 13px; line-height: 20px; font-weight: 560; text-shadow: 0 0 7px #020817, 0 1px 3px #020817; color: #e2edff; }
 .node-label b { font: 12px var(--mono); color: var(--tint); }
 .node[aria-pressed=true] .node-label { color: var(--tint); text-decoration: underline; text-underline-offset: 4px; }
-.still #routes .spark, .still #gate::before { animation-play-state: paused; }
+/* A red route belongs to one selected synthetic denial. Source colors
+   remain stable so that the event list and the map keep the same key. */
+#routes .warning { display: none; }
+#routes .alert { --tint: #ff536e; filter: drop-shadow(0 0 4px #ff335fbd); }
+#routes .alert .link { stroke-width: 2.2; }
+#routes .alert .spark { stroke: #fff1d8; stroke-width: 3.2; stroke-dasharray: 10 23.33; animation: travel 3.5s linear infinite; }
+#routes .alert .warning { display: inline; }
+#routes .warning .rim { stroke-width: 3; stroke: #ff6972; }
+#routes .warning .wave { fill: none; stroke: var(--red); stroke-width: 1.5; animation: signal 2.3s ease-out infinite; }
+#routes .warning .lock { fill: #391125; stroke: #ffd0c9; stroke-width: 1.7; }
+#routes .warning .cross { stroke: #ff8f8b; stroke-width: 2; }
+#routes .warning .point { fill: #ffded2; }
+@keyframes signal { from { transform: scale(.62); opacity: .9; } to { transform: scale(1.55); opacity: 0; } }
+.node.alert::after {
+  content: "!"; position: absolute; top: -7px; right: -6px; display: grid; place-items: center;
+  width: 17px; height: 17px; font: 800 12px var(--mono); color: #2b0816;
+  background: #ff8995; border: 2px solid #160f21; border-radius: 50%; box-shadow: 0 0 10px #ff415a80;
+}
+#drill { display: flex; align-items: center; gap: 7px; color: #ffb1b5; font-size: 12px; white-space: nowrap; pointer-events: auto; }
+#drill .icon { width: 17px; height: 17px; }
+#targets { display: flex; gap: 5px; margin-left: 3px; }
+#targets :is(button, select) {
+  color: #cfddf4; font: 12px var(--mono); min-height: 30px; min-width: 41px; border-radius: 7px;
+  border: 1px solid var(--edge); background: #0c1829f5; padding: 4px 7px;
+}
+#targets button:hover, #targets [aria-pressed=true] { color: #ffd6d7; background: #441c2fee; border-color: #ed7688; }
+.has-drill .hint, [data-view=audit] #drill { display: none; }
+.still #routes .spark, .still #routes .wave, .still #gate::before { animation-play-state: paused; }
 body.expanded .workspace { display: block; }
 .expanded #sky { height: max(470px, calc(100dvh - var(--mast))); }
 .expanded .rail, .expanded .history, .expanded footer { display: none; }
@@ -166,6 +193,11 @@ pre { white-space: pre-wrap; border-radius: 9px; border: 1px solid var(--line); 
 @media (max-width: 600px) {
   #sky { height: 412px; }
   #scene { top: 37px; }
+  [data-view=map]:not(.expanded) #sky.has-drill { height: 446px; }
+  [data-view=map] #sky.has-drill #scene { bottom: 29px; }
+  .has-drill .sky-base { flex-direction: column-reverse; gap: 7px; align-items: center; }
+  #targets button { min-width: 44px; min-height: 32px; }
+  .node.alert::after { width: 14px; height: 14px; font-size: 11px; }
   .heading { top: 13px; }
   .heading h1 { font-size: 22px; }
   .eyebrow { font-size: 10px; letter-spacing: .08em; }

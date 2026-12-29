@@ -17,6 +17,8 @@ The first command creates a standalone HTML file in a new temporary directory. T
 
 In **Overview**, select the gate to inspect the grant or an orbital node to filter events. Switch to **Delivery review** to hide the map and keep the selection. See the [interface preview and administration guide](interface.md).
 
+In **Mixed activity**, choose **#03** or **#04** under **Attack drill**. The red line follows the selected policy denial from its source to the grant boundary. Row **05** shares the same queue as **03** and has no denial. Select it to clear the red signal. The drill illustrates a rule decision. It cannot establish malicious intent or successful enforcement. A custom input labels the shortcuts **Denials**. With no denials, the shortcuts disappear.
+
 | Case | What to check |
 | --- | --- |
 | Mixed activity | Select the two denials to compare excess quantity and a changed recipient. Follow the pending request to its timeout. |

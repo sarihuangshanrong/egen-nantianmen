@@ -29,6 +29,7 @@
       <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
       <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9v.5"/></symbol>
+      <symbol id="i-drill" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/><circle cx="12" cy="12" r="1.6"/></symbol>
     </defs>
   </svg>
   <header class="masthead">
@@ -60,6 +61,7 @@
         </div>
         <div id="scene">
           <canvas id="stars" aria-hidden="true"></canvas>
+          <canvas id="patrol" aria-hidden="true"></canvas>
           <svg id="routes" aria-hidden="true"></svg>
           <button id="gate" aria-haspopup="dialog">
             <span class="emblem"></span>
@@ -70,6 +72,11 @@
         <div class="sky-base">
           <div id="context"></div>
           <span class="hint" data-zh="选择节点筛选事件" data-en="Select a node to filter"></span>
+          <div id="drill" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-drill"/></svg>
+            <span id="drill-title"></span>
+            <div id="targets"></div>
+          </div>
         </div>
       </section>
       <section class="history">

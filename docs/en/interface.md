@@ -15,6 +15,12 @@ Nantianmen shares Egen Swarm’s dark workspace, mint controls, orbital nodes an
 | Workspace | Delivery review hides the map and preserves the filter and selection. Each row shows the decision and availability at that step. | Start policy, approval and configuration views with a list or form. Keep the selected object when switching views. |
 | Detail rail | Final grant balance above the selected event’s evidence, original input and unknowns | Distinguish proposals, approvals, actions and receipts. Show target, authority, impact, expiry and recovery for high-impact actions. Follow the [emergency boundaries](emergency.md). |
 
+## Motion and data
+
+The [map](../../src/console/sky.js) draws the nebula, planet and horizon on resize. The decorative [patrol formation](../../src/console/patrol.js) reduces to a single craft on narrow or crowded maps. Its size, speed and heading carry no operational meaning. Drawing the patrol stops in Delivery review or when the page is hidden.
+
+A red path, source warning and boundary marker identify one selected denial. Only records in the report’s `denials` can trigger those signals. Keep the row numbers selectable and the decision and evidence gaps readable with motion paused.
+
 ## Shared components
 
 The [theme](../../src/console/theme.css) owns color, type, focus, navigation, buttons, pickers, badges and dialogs. [View styles](../../src/console/style.css) control layout. The [sky renderer](../../src/console/sky.js) draws the background and links. Use system fonts with monospace for identifiers, evidence paths and raw records. New administration views should reference the shared theme.
