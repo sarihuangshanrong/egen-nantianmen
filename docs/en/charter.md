@@ -81,7 +81,8 @@ Existing firewalls, SIEM, identity systems, endpoint protection and model router
 | Working assumption | Business owners control changes to limits. Start with synthetic data and no production authority. Require separate approval to restore networking. See [emergency controls](emergency.md). |
 | Confirmed | The GitHub description, README, core documents and acceptance guidance support English and Simplified Chinese with the same identifiers, evidence and limits on authority. |
 | Confirmed | The project uses the [MIT License](../../LICENSE). Use the [private reporting channel](../../SECURITY.md) for suspected vulnerabilities. |
-| Open | Pilot organization, available evidence, operating regions, stack, delivery model, budget and grants per environment. |
+| Confirmed | Target self-hosted Core, Agent, Gateway and Console components. Assign Observer, Guardian or Autonomous authority per integration. See [deployment modes](../../ROADMAP.md#deployment-modes). |
+| Open | Pilot organization, available evidence, operating regions, production stack, budget and grants per environment. |
 
 Start the next review with one question. **If an unfamiliar way of working appears tomorrow, how would we know that yesterday's promise has stopped holding?** Use the [evaluation plan](evaluation.md) to decide where to invest.
 

@@ -11,7 +11,7 @@ const eventFields = new Map([
   ["revoke", { ...scope, type: label }]
 ]);
 
-export function replay(record) {
+export function prepareReplay(record) {
   fields(record, {
     version: v => v === 1,
     grant: v => v !== null && typeof v === "object",
@@ -19,19 +19,37 @@ export function replay(record) {
   }, "$");
   fields(record.grant, grantFields, "$.grant");
   if (record.grant.source === record.grant.receiptSource) throw new Error("$.grant.receiptSource: use a distinct source");
-  const ledger = createLedger(record.grant);
-  const steps = record.events.map((raw, index) => {
+  const events = record.events.map((raw, index) => {
     const location = "$.events[" + index + "]";
     const event = normalizeEvent(raw, location);
     const schema = eventFields.get(event?.type);
     if (!schema) throw new Error(location + ".type: expected request, batch, delegated, receipt or revoke");
     fields(event, schema, location);
-    const result = event.type === "request" ? ledger.propose(event)
-      : event.type === "receipt" ? ledger.receipt(event) : ledger.revoke(event);
-    return {
-      index, type: event.type, source: event.source, ...(event.id ? { id: event.id } : {}),
-      ...result, balance: ledger.snapshot()
-    };
+    return event;
   });
-  return { version: 1, grant: record.grant, steps, pending: ledger.pending() };
+
+  function run(previous = []) {
+    const ledger = createLedger(record.grant);
+    function apply(event) {
+      if (event.type === "request") return ledger.propose(event);
+      if (event.type === "receipt") return ledger.receipt(event);
+      return ledger.revoke(event);
+    }
+    for (const event of previous) {
+      const schema = eventFields.get(event?.type);
+      if (!schema) throw new Error("Unsupported stored event");
+      fields(event, schema, "stored event");
+      apply(event);
+    }
+    const steps = events.map((event, index) => ({
+      index, type: event.type, source: event.source, ...(event.id ? { id: event.id } : {}),
+      ...apply(event), balance: ledger.snapshot()
+    }));
+    return { version: 1, grant: record.grant, steps, pending: ledger.pending() };
+  }
+  return { events, run };
+}
+
+export function replay(record) {
+  return prepareReplay(record).run();
 }

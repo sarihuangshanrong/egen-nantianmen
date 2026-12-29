@@ -2,7 +2,7 @@
 
 **English** · [简体中文](ROADMAP.zh-CN.md) · [Project home](README.md) · [Documentation](docs/README.md)
 
-**Current state** · The [12 decision examples](examples/contract.test.mjs) and [replay tests](test/replay.test.mjs) pass. [Two raw formats](examples/g7-channels.json) now share the same decision logic. Next, test whether two competing processes can settle correctly after a restart.
+**Current state** · The [12 decision examples](examples/contract.test.mjs) and [replay tests](test/replay.test.mjs) pass. [Two raw formats](examples/g7-channels.json) now share the same decision logic. The [single-host ledger](docs/en/replay.md#replay-across-processes) passes concurrency and restart tests. Next, reconcile reordered receipts and pending operations before revealing the held-out interface.
 
 M0 through M5 describe the proposed order of work. Change a milestone's status when the acceptance criteria are met and evidence is available. Release dates and versions remain open.
 
@@ -15,10 +15,22 @@ M0 through M5 describe the proposed order of work. Change a milestone's status w
 | M4 · Read-only pilot | Requires authorization | Minimal approved event access, a coverage inventory and comparisons with actual outcomes | No actions dispatched. Verify gaps, latency, retention, exit procedures and independent evidence |
 | M5 · Limited response | Requires separate approval | Temporary limits on individual tasks, expiry, manual takeover and recovery drills | Verify that other tasks remain unaffected, revoked rights stay revoked, and disconnection and rollback are independently checked |
 
+## Deployment modes
+
+The [target architecture](docs/en/design.md) is self-hosted. **Core** makes decisions and reconciles receipts. **Gateway** enforces approved rules at the point of action. **Agent** observes changes. **Console** handles review, approval and takeover. The AI proposes changes for replay and review. It has no authority to approve its own proposals.
+
+| Mode | What users can do | Evidence required before use |
+| --- | --- | --- |
+| Observer | Review exposures, missing evidence and simulated decisions without changing live work | Use synthetic events first. A read-only pilot requires M4 approval and a documented way to disconnect. |
+| Guardian | Enforce selected approved rules at a verified checkpoint | M5 approval per scope. Demonstrate enforcement and legitimate completion independently, including rollback. |
+| Autonomous | Allow bounded responses to changing risk within a preapproved scope | Separate authorization, time limits, independent checks and human takeover. Network isolation requires N1–N6. Physical power-off always requires a person. |
+
+Modes describe authority per integration. Adding a connector or completing a milestone cannot automatically increase authority. The first packaging target is a single-host Docker Compose demo with synthetic inputs. Kubernetes and multi-node operation require separate validation.
+
 ## Work order for M2
 
 1. **Reuse across interfaces (two synthetic formats verified).** [Adapters](src/channels.mjs) map external batches and internal delegations into the same engine. [Paired tests](test/channels.test.mjs) cover successful delivery, excess, wrong recipient, missing gate and incomparable units. Hold back a third interface until the end. Covers P02, P03 and P04.
-2. **Durability and concurrency.** Race two processes for the same allowance. Cover restarts, retries, revocation and tenant isolation. Check both prohibited outcomes and receipts for legitimate work. Covers P04 and P07.
+2. **Durability and concurrency (single-host synthetic tests passed).** [Two processes](test/store.test.mjs) compete for 40 remaining units. Only one request for 30 or 20 can reserve units. Two requests for 20 can both settle. Tests also cover restarts, duplicate receipts, revocation, tenant isolation and batch rejection. Covers P04 and P07.
 3. **Reconciliation and transfer.** Handle late, reordered, duplicate and contradictory receipts. Account for pending amounts and recovery conditions. Freeze the rules before revealing the held-out interface. Report changes to core logic and remaining unknowns. Covers P06, P07 and P08.
 
 ## Evidence for M1

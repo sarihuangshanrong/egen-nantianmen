@@ -26,4 +26,5 @@ Start with the roadmap to find the next task. For the current behavior and its l
 - [Contributing](../CONTRIBUTING.md) · [贡献指南](../CONTRIBUTING.md#中文贡献指南)
 - [Security policy](../SECURITY.md) · [安全政策](../SECURITY.md#中文安全政策)
 - [Offline tests · 离线测试](../examples/contract.test.mjs) · [MIT License · 许可证](../LICENSE)
+- [Target architecture](assets/architecture.drawio.svg) · [目标架构图](assets/architecture.zh-CN.drawio.svg) · Editable in draw.io / 可在 draw.io 中编辑
 - [Logo · 透明标志](assets/logo.png) · [Banner · 项目横幅](assets/banner.png)

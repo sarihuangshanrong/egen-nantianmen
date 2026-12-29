@@ -2,11 +2,11 @@
 
 **English** · [简体中文](../zh-CN/replay.md) · [Documentation](../README.md)
 
-Use this when you need to know whether a new channel could spend the same allowance twice. The command models a single grant in memory. It makes no network calls, checks no real identity and takes no action.
+Use this when you need to know whether a new channel could spend the same allowance twice. By default the command models one grant in memory. It makes no network calls, checks no real identity and takes no action.
 
 ## Try it
 
-From the repository root with Node.js 22, run the [sample](../../examples/g7.json) and compare it with the [expected output](../../examples/g7.expected.json).
+From the repository root with Node.js 22.15 or later, run the [sample](../../examples/g7.json) and compare it with the [expected output](../../examples/g7.expected.json).
 
 ```sh
 node scripts/replay.mjs examples/g7.json
@@ -47,10 +47,24 @@ The [adapters](../../src/channels.mjs) validate each raw event before converting
 
 Try changing only `resolvedRecipient` on the last event. A different destination must fail even when the label stays the same. A different unit causes a hold. No adapter infers missing values from the grant. The [channel tests](../../test/channels.test.mjs) use supplied facts, without discovering or verifying a live interface.
 
+## Replay across processes
+
+Pass the same dedicated local directory to `--store` to share state between processes. This example works on macOS and Linux. Use synthetic data only.
+
+```sh
+state_dir="$(mktemp -d)"
+node scripts/replay.mjs --store "$state_dir" examples/g7-channels.json
+node scripts/replay.mjs --store "$state_dir" examples/g7-channels.json
+```
+
+The first call reports `priorEvents` of 0 and the second reports 4. Retries look up existing reservations and duplicate receipts settle only once. Both runs end with 60 committed and 40 reserved. Each call returns steps for the current batch only. Use a new empty directory for an independent experiment.
+
+The [local ledger](../../src/store.mjs) stores normalized events in plain text inside `nantianmen-v1.sqlite`. Each batch replays its tenant and root grant history and appends events in one write transaction. Existing grant parameters cannot be replaced. Invalid batches leave no partial writes. Use short traces because replay time grows with history. Node.js 22.15 may print an experimental SQLite warning. See the [concurrency tests](../../test/store.test.mjs).
+
 ## Read the result
 
 Each step references a zero-based event index and source, with a decision, reason, evidence gaps and the balance after that step. Look at `pending` for IDs still awaiting settlement. A reservation consumes available units immediately. A timeout keeps them reserved. An unmatched or contradictory authoritative receipt sets `frozen` and holds new reservations for review. A frozen balance is disputed.
 
 A denial is a policy decision. The `prevention_unverified` gap remains because the input provides no independent proof of enforcement. An observation-only channel cannot reserve units or establish prevention. The balance covers modeled reservations and receipts only. Invalid records return a nonzero status and an error on stderr without a partial report. A valid replay returns zero even when it contains denials or unresolved outcomes.
 
-The input assumes known grant semantics, units, delegation, channel capabilities and sources. Labels are assertions in a fixture. This version cannot authenticate a source, handle partial completion, persist across restarts or arbitrate concurrent workers. See the [roadmap](../../ROADMAP.md).
+The input assumes known grant semantics, units, delegation, channel capabilities and sources. Labels are assertions in a fixture. This version cannot authenticate a source, handle partial completion or coordinate multiple hosts. See the [roadmap](../../ROADMAP.md).
