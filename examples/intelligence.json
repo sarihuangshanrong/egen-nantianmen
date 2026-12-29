@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "incident": "synthetic-delivery-17",
+  "conclusions": [
+    {"id":"review-recipient", "requires":["recipient-flag", "delegated-access"]},
+    {"id":"review-client", "requires":["client-flag"]},
+    {"id":"review-delegation", "requires":["delegated-access"]},
+    {"id":"review-volume", "requires":["volume-change"]}
+  ],
+  "updates": [
+    {"type":"publish", "origin":"vendor-a", "revision":1, "claims":["recipient-flag", "client-flag", "delegated-access"]},
+    {"type":"copy", "origin":"vendor-a", "revision":1, "via":"daily-digest"},
+    {"type":"publish", "origin":"lab-b", "revision":1, "claims":["delegated-access", "volume-change"]},
+    {"type":"publish", "origin":"vendor-a", "revision":2, "claims":["client-flag", "delegated-access"]},
+    {"type":"copy", "origin":"vendor-a", "revision":1, "via":"late-digest"},
+    {"type":"withdraw", "origin":"vendor-a", "revision":3},
+    {"type":"publish", "origin":"vendor-a", "revision":2, "claims":["delegated-access", "client-flag"]}
+  ]
+}

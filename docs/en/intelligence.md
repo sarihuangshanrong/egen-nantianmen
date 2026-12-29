@@ -84,4 +84,23 @@ The Swiss NCSC reported its [first confirmed cases on November 24](https://www.b
 3. Pair every counterexample with a similar legitimate task. Replay existing and proposed policies. Record harm, legitimate completions and unknowns. Intelligence cannot directly modify production policy without authorization.
 4. Trace expired, corrected or conflicting evidence to dependent hypotheses, tests and actions. Withdraw invalid grounds and reassess. Independently supported rules remain effective. Suggested cadence is weekly, with same-day review of major vendor corrections. Scheduled collection is currently off.
 
+## Replay corrections offline
+
+Run the [fictional incident](../../examples/intelligence.json) from the project root. Both commands return the same JSON.
+
+```sh
+node scripts/intelligence.mjs
+node scripts/intelligence.mjs examples/intelligence.json
+```
+
+| Input index | Evidence | Effect on conclusions |
+| --- | --- | --- |
+| 0–2 | A report, a reprint and a separate lab report | Four conclusions have support. The reprint adds no second source. |
+| 3–4 | The original publisher removes a recipient flag. A late copy repeats the earlier version. | Only the recipient conclusion loses support. |
+| 5–6 | The original publisher withdraws its report. A previous revision arrives again. | The client conclusion also needs review. The lab still supports delegation and volume. |
+
+Each file covers one incident. Define conclusions and required claim IDs separately from the updates. Each conclusion requires every listed claim. A claim needs at least one active origin. In arrival order, a higher `revision` of the same `origin` replaces the entire claim set. A `withdraw` keeps its revision and clears support. A `copy` can reference an original but supplies no claims. Conflicting original contents at one revision fail validation.
+
+Inspect `needsReview` and `assessments` for missing claims. Follow the zero-based indexes in `evidence[].sources` to `history`. Each entry retains the input, disposition and changed assessments. A newer publication can supply fresh support. This [offline check](../../test/intelligence.test.mjs) trusts supplied attribution and incident grouping. It cannot authenticate sources, infer independence, verify truth or change business policy.
+
 [Project home](../../README.md)

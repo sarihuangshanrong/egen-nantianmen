@@ -2,7 +2,7 @@
 
 **English** · [简体中文](ROADMAP.zh-CN.md) · [Project home](README.md) · [Documentation](docs/README.md)
 
-**Current state** · The [12 decision examples](examples/contract.test.mjs) and [replay tests](test/replay.test.mjs) pass. [Three synthetic interfaces](examples/queue.json) share the same decision logic. The [single-host ledger](docs/en/replay.md#replay-across-processes) passes concurrency and restart tests. [Receipt review](docs/en/replay.md#review-receipt-disputes) passes offline checks. The [bilingual Observer console](docs/en/observer.md) traces decisions to offline evidence. [Window comparisons](docs/en/trends.md) separate volume changes from changes in policy denials. Next, verify corrections to threat reports.
+**Current state** · The [12 decision examples](examples/contract.test.mjs) and [replay tests](test/replay.test.mjs) pass. [Three synthetic interfaces](examples/queue.json) share the same decision logic. The [single-host ledger](docs/en/replay.md#replay-across-processes) passes concurrency and restart tests. [Receipt review](docs/en/replay.md#review-receipt-disputes) passes offline checks. The [bilingual Observer console](docs/en/observer.md) traces decisions to offline evidence. [Window comparisons](docs/en/trends.md) separate volume changes from changes in policy denials. The [intelligence replay](docs/en/intelligence.md#replay-corrections-offline) traces corrections and retractions. Next, package the demo.
 
 M0 through M5 describe the proposed order of work. Change a milestone's status when the acceptance criteria are met and evidence is available. Release dates and versions remain open.
 
@@ -26,8 +26,8 @@ M0 through M5 describe the proposed order of work. Change a milestone's status w
 | 3 · Verified | [Read-only Observer report](docs/en/observer.md) | Reproduce decisions, confirmed outcomes, pending reservations and disputes. Link each to a source and event. Never count a denial as prevention without execution evidence. |
 | 4 · Verified | [Offline Console demo](docs/en/observer.md) | Start from a clean copy with one command and inspect bilingual results for legitimate, prohibited and missing-evidence cases. No credentials, network requests or actions. |
 | 5a · Verified | [Compare synthetic windows](docs/en/trends.md) | Separate volume from the denial share, remove retries and withhold comparisons where evidence is missing. |
-| 5b · Next | Corrections to intelligence | Deduplicate attributed offline reports, trace corrections to the affected claims and verify that independent conclusions and normal controls survive. |
-| 6 | Demo packaging and M3 preparation | Verify startup, shutdown and cleanup on one host. Freeze controls, metrics and authority budgets. Defer AI benefit claims until independent blind testing. |
+| 5b · Verified | [Corrections to intelligence](test/intelligence.test.mjs) | Deduplicate attributed offline reports, trace corrections to the affected claims and verify that independent conclusions and normal controls survive. |
+| 6 · Next | Demo packaging and M3 preparation | Verify startup, shutdown and cleanup on one host. Freeze controls, metrics and authority budgets. Defer AI benefit claims until independent blind testing. |
 
 Select one reproducible gap per iteration. Record user outcomes before and after, remaining uncertainty and the next check. Fix unauthorized actions, disrupted work and false success claims first. Reprioritize every four accepted increments. Continue offline when live access lacks authorization. If no useful hypothesis remains, stop changing code and document why.
 
