@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "grant": {
+    "tenant": "demo-a", "root": "G7", "asset": "D", "recipient": "partner-a",
+    "unit": "copy", "limit": 100, "source": "issuer", "receiptSource": "receiver"
+  },
+  "events": [
+    {
+      "type": "batch", "account": "demo-a", "authorization": "G7", "batchId": "op-01",
+      "dataset": "D", "deliverTo": "partner-a", "copies": 60, "stage": "before_send"
+    },
+    {
+      "type": "receipt", "source": "receiver", "tenant": "demo-a", "root": "G7",
+      "id": "op-01", "state": "committed"
+    },
+    {
+      "type": "delegated", "context": { "org": "demo-a", "rootGrant": "G7" },
+      "operation": "op-02", "phase": "proposed",
+      "effect": {
+        "resource": "D", "targetLabel": "Partner A", "resolvedRecipient": "partner-a",
+        "quantity": 50, "measure": "copy"
+      }
+    },
+    {
+      "type": "delegated", "context": { "org": "demo-a", "rootGrant": "G7" },
+      "operation": "op-03", "phase": "proposed",
+      "effect": {
+        "resource": "D", "targetLabel": "Partner A", "resolvedRecipient": "partner-a",
+        "quantity": 40, "measure": "copy"
+      }
+    }
+  ]
+}

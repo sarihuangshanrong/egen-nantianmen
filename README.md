@@ -25,4 +25,4 @@ Use the [replay guide](docs/en/replay.md) to try your own synthetic records. The
 
 ## What's next
 
-The [next milestone](ROADMAP.md) tests whether different channels can share one allowance and reconcile receipts after a restart. Have a case where a rule blocks legitimate work or misses a harmful outcome? [Contribute a synthetic example](CONTRIBUTING.md).
+[Replay](docs/en/replay.md) supports two synthetic channel formats. [Next](ROADMAP.md) we will test concurrent reservations and reconciliation after a restart. Have a case where a rule blocks legitimate work or misses a harmful outcome? [Contribute a synthetic example](CONTRIBUTING.md).

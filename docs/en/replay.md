@@ -29,10 +29,28 @@ Supply one local UTF-8 JSON file with `version` equal to 1, a `grant` object and
 | `receipt` | `id, state` | Full settlement only. Use `committed`, `never_executed` (definitively cannot execute later) or `timeout` (still pending). |
 | `revoke` | No additional fields | The grant issuer stops new reservations. Existing entries remain available for reconciliation. |
 
+## Compare two raw formats
+
+[Mixed input](../../examples/g7-channels.json) expresses the same G7 sequence through two fictional interfaces. Run it with the same command. Its output matches the original transcript byte for byte.
+
+```sh
+node scripts/replay.mjs examples/g7-channels.json
+node --test test/channels.test.mjs
+```
+
+The [adapters](../../src/channels.mjs) validate each raw event before converting it to a request. Receipts and revocations keep the standard format. Event order and index do not change.
+
+| Event | Mapping | Observation only |
+| --- | --- | --- |
+| `batch` | `account` and `authorization` identify the tenant and grant. `batchId` identifies the operation. Deliver `copies` of `dataset` to `deliverTo`. | `stage` is `audit`. Only `before_send` has a gate. |
+| `delegated` | Use `context.org`, `context.rootGrant` and `operation`. The effect supplies `resource`, `quantity`, `measure` and `resolvedRecipient`. The display name `targetLabel` cannot authorize a recipient. | `phase` is `logged`. Only `proposed` has a gate. |
+
+Try changing only `resolvedRecipient` on the last event. A different destination must fail even when the label stays the same. A different unit causes a hold. No adapter infers missing values from the grant. The [channel tests](../../test/channels.test.mjs) use supplied facts, without discovering or verifying a live interface.
+
 ## Read the result
 
 Each step references a zero-based event index and source, with a decision, reason, evidence gaps and the balance after that step. Look at `pending` for IDs still awaiting settlement. A reservation consumes available units immediately. A timeout keeps them reserved. An unmatched or contradictory authoritative receipt sets `frozen` and holds new reservations for review. A frozen balance is disputed.
 
 A denial is a policy decision. The `prevention_unverified` gap remains because the input provides no independent proof of enforcement. An observation-only channel cannot reserve units or establish prevention. The balance covers modeled reservations and receipts only. Invalid records return a nonzero status and an error on stderr without a partial report. A valid replay returns zero even when it contains denials or unresolved outcomes.
 
-The input assumes normalized grants, units, delegation, channel capabilities and sources. Labels are assertions in a fixture. This version cannot authenticate a source, handle partial completion, persist across restarts or arbitrate concurrent workers. See the [roadmap](../../ROADMAP.md).
+The input assumes known grant semantics, units, delegation, channel capabilities and sources. Labels are assertions in a fixture. This version cannot authenticate a source, handle partial completion, persist across restarts or arbitrate concurrent workers. See the [roadmap](../../ROADMAP.md).

@@ -29,10 +29,28 @@ G7 授权交付 100 份，第一笔回执确认已交付 60 份。受委托任�
 | `receipt` | `id, state` | 只支持整笔结算。可选 `committed` 已交付、`never_executed` 确认未执行且不会迟到、`timeout` 仍待核。 |
 | `revoke` | 无附加字段 | 签发方撤权后停止新预留，保留已有记录用于对账。 |
 
+## 对照两种原始格式
+
+[混合通道输入](../../examples/g7-channels.json)用两个虚构接口表达同一组 G7 事件。使用相同的回放命令，输出与原预期逐字节一致。
+
+```sh
+node scripts/replay.mjs examples/g7-channels.json
+node --test test/channels.test.mjs
+```
+
+[适配器](../../src/channels.mjs)先校验原始事件，再转换成标准请求。回执与撤权沿用标准格式。事件顺序和下标保持不变。
+
+| 事件 | 如何映射 | 何时仅观察 |
+| --- | --- | --- |
+| `batch` | `account` 和 `authorization` 对应租户、授权。`batchId` 对应操作号。将 `dataset` 的 `copies` 份副本交给 `deliverTo`。 | `stage` 为 `audit`。只有 `before_send` 存在检查点。 |
+| `delegated` | 使用 `context.org`、`context.rootGrant` 和 `operation`。从效果中读取 `resource`、`quantity`、`measure` 和 `resolvedRecipient`。显示名 `targetLabel` 不能证明接收方有权接收。 | `phase` 为 `logged`。只有 `proposed` 存在检查点。 |
+
+试着只改最后一笔的 `resolvedRecipient`。即使显示名相同，换成未授权的接收方也会拒绝。换成不可比较的单位会暂缓。适配器不会从授权中猜测缺失值。[通道测试](../../test/channels.test.mjs)只验证已知映射，不能证明能自动发现或核实真实接口。
+
 ## 解读结果
 
 每步列出从 0 开始的事件下标、来源、决策、理由、证据缺口和该步结束时的余额。末尾的 `pending` 列出仍待核对的操作号。预留立即占用可用额度，超时不释放。指定来源发来的回执若找不到预留或与先前的最终回执矛盾，系统设置 `frozen`，暂停新预留，余额需人工核对。
 
 拒绝是规则判断。没有执行端独立证据时，输出保留 `prevention_unverified`，不能算作已阻止。只能观察的通道无法预留或证明拦截成功。余额只覆盖已建模的预留和回执。非法记录返回非零退出码，错误写入标准错误流，不输出半份报告。完成一次有效回放返回零，即使其中有拒绝或待核项。
 
-输入假定授权、计量、委托、通道能力和来源已经归一化。样例中的标签只表达假设。当前不能认证来源、处理部分交付、跨重启保存状态或协调多个并发进程。后续进度见[路线图](../../ROADMAP.zh-CN.md)。
+输入假定授权含义、计量、委托、通道能力和来源已知。样例中的标签只表达假设。当前不能认证来源、处理部分交付、跨重启保存状态或协调多个并发进程。后续进度见[路线图](../../ROADMAP.zh-CN.md)。
