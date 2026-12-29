@@ -1,0 +1,78 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { Script } from "node:vm";
+import { observe } from "../src/observer.mjs";
+
+const cli = fileURLToPath(new URL("../scripts/console.mjs", import.meta.url));
+const example = JSON.parse(readFileSync(new URL("../examples/observer.json", import.meta.url)));
+const run = (...args) => spawnSync(process.execPath, [cli, ...args], { cwd: tmpdir(), encoding: "utf8" });
+
+function extract(html) {
+  return JSON.parse(html.match(/<script type="application\/json" id="reports">([\s\S]*?)<\/script>/)[1]);
+}
+
+function directory(t) {
+  const dir = mkdtempSync(join(tmpdir(), "ntm-test-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+test("Console · One local page covers denials, normal completion, missing evidence and review / 离线四组对照", () => {
+  const result = run();
+  assert.equal(result.status, 0, result.stderr);
+  const path = fileURLToPath(result.stdout.trim());
+  const html = readFileSync(path, "utf8");
+  rmSync(path);
+  rmdirSync(join(path, ".."));
+  assert.match(html, /default-src 'none'/);
+  assert.doesNotMatch(html, /<(?:script|link|img)[^>]+(?:src|href)=["'](?:https?:|\/\/)/i);
+  assert.match(html, /交付审计/);
+  assert.match(html, /Delivery review/);
+  new Script(html.match(/<script>([\s\S]*?)<\/script>/)[1]);
+  const { mixed, normal, disputed, reviewed } = extract(html);
+  assert.deepEqual(mixed, observe(example));
+  assert.equal(normal.confirmedUnits, 100);
+  assert.equal(normal.denials.length, 0);
+  assert.equal(normal.pending.length, 0);
+  assert.equal(disputed.availableUnits, null);
+  assert.equal(disputed.disputes.length, 1);
+  assert.equal(reviewed.disputes.length, 0);
+  assert.equal(reviewed.confirmedUnits, 100);
+  assert.deepEqual(reviewed.trace.slice(0, disputed.trace.length), disputed.trace);
+});
+
+test("Console · Input text stays data, even with script end tags / 原文按数据保留", t => {
+  const dir = directory(t);
+  const input = join(dir, "record.json");
+  const output = join(dir, "a page.html");
+  const record = structuredClone(example);
+  record.events[3].effect.targetLabel = '</script><script>throw "from input"</script>$&';
+  writeFileSync(input, JSON.stringify(record));
+  const result = run(input, "--out", output);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout.trim(), pathToFileURL(output).href);
+  const html = readFileSync(output, "utf8");
+  assert.doesNotMatch(html, /<script>throw/);
+  assert.deepEqual(extract(html), { custom: observe(record) });
+});
+
+test("Console · Invalid input leaves no output and existing files survive / 错误输入和已有文件受保护", t => {
+  const dir = directory(t);
+  const bad = join(dir, "bad.json");
+  const existing = join(dir, "saved.html");
+  writeFileSync(bad, "{}");
+  writeFileSync(existing, "keep me");
+  const fresh = join(dir, "fresh.html");
+  for (const args of [[bad, "--out", fresh], ["--out", existing], ["--store"], ["--out"]]) {
+    const result = run(...args);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, "");
+    assert.equal(existsSync(fresh), false);
+    assert.equal(readFileSync(existing, "utf8"), "keep me");
+  }
+});

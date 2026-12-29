@@ -4,6 +4,26 @@
 
 Observer answers three questions for one grant. What did policy decide? What deliveries have evidence? What still needs review? It reads a complete synthetic trace, runs the same in-memory decisions as [replay](replay.md) and writes a report to standard output. No database, live connectors or actions are involved.
 
+## Explore the offline console
+
+Run the first command for the built-in demo or the second for one synthetic input. Open the printed file URL in a browser.
+
+```sh
+node scripts/console.mjs
+node scripts/console.mjs examples/queue.json --out queue-review.html
+```
+
+The first command creates a standalone HTML file in a new temporary directory. The second creates a named file and refuses to overwrite an existing one. The page runs without a server, credentials or network access. Close the tab and delete the HTML and any downloaded reports to clean up. All files include original inputs.
+
+| Case | What to check |
+| --- | --- |
+| Mixed activity | Select the two denials to compare excess quantity and a changed recipient. Follow the pending request to its timeout. |
+| Delivery and retry | The [queue trace](../../examples/queue.json) without the excessive request completes 100 copies. Redelivery adds no extra charge. |
+| Frozen dispute | The first two [review events](../../examples/reconcile.json) leave the grant frozen. A receipt arrived before its request. |
+| After review | The full trace confirms 60, denies 50 and confirms the remaining 40. Event 03 records the independent review. |
+
+The event log uses one-based row numbers. Open **Raw event** to see the zero-based JSON path. The summary shows the final state. Each row shows the state immediately after that event. **Export JSON** saves the entire selected report, including events hidden by the filter.
+
 ## Run the report
 
 Use Node.js 22.15 or later in the repository root. Omit the path to use the [mixed example](../../examples/observer.json).

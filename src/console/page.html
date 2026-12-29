@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@DIGEST@@'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>南天门 · Observer</title>
+  <style>@@STYLE@@</style>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <svg viewBox="0 0 40 40" class="brand" aria-hidden="true">
+        <path fill="#68e6fe" d="M2 12 20 3l18 9-6 3-12-6-12 6z"/>
+        <path fill="#88aaff" d="M6 17 20 10l14 7v16l-6 3V20l-8-4-8 4v16l-6-3z"/>
+        <path fill="#eaf5ff" d="m20 18 2 6 5 2-5 2-2 7-2-7-5-2 5-2z"/>
+      </svg>
+      <strong>Nantianmen</strong><span class="product">Observer</span>
+      <span class="offline" data-zh="离线演示" data-en="Offline demo"></span>
+      <div class="actions">
+        <button id="language" type="button" aria-label="English / 简体中文"></button>
+        <button id="export" type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v11m-4-4 4 4 4-4M4 14v5h16v-5"/></svg>
+          <span data-zh="导出 JSON" data-en="Export JSON"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <div>
+        <h1 data-zh="交付审计" data-en="Delivery review"></h1>
+        <div id="context"></div>
+      </div>
+      <label id="demo">
+        <span data-zh="合成样例" data-en="Synthetic case"></span>
+        <select id="scenario"></select>
+      </label>
+    </div>
+    <section id="overview" class="panel"></section>
+    <div class="workspace">
+      <section class="panel history">
+        <div class="toolbar">
+          <h2 data-zh="事件记录" data-en="Event log"></h2>
+          <span id="count"></span>
+          <select id="filter" aria-label="筛选事件 / Filter events"></select>
+        </div>
+        <div id="columns" aria-hidden="true" class="grid">
+          <span>#</span><span data-zh="来源" data-en="Source"></span>
+          <span data-zh="操作 ID" data-en="Operation"></span>
+          <span data-zh="数量" data-en="Units"></span>
+          <span data-zh="判断" data-en="Decision"></span>
+          <span data-zh="可用余额" data-en="Available"></span>
+        </div>
+        <div id="events"></div>
+      </section>
+      <section class="panel inspection" aria-live="polite">
+        <div class="toolbar">
+          <h2 data-zh="证据详情" data-en="Evidence"></h2>
+          <button type="button" id="jump"></button>
+        </div>
+        <div id="detail"></div>
+      </section>
+    </div>
+    <footer>
+      <span data-zh="仅回放合成记录，未连接业务系统。" data-en="Synthetic replay only. No live systems connected."></span>
+      <span>Nantianmen · Observer v1</span>
+    </footer>
+  </main>
+  <script type="application/json" id="reports">@@REPORTS@@</script>
+  <script>@@SCRIPT@@</script>
+</body>
+</html>

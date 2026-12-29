@@ -2,7 +2,7 @@
 
 **English** · [简体中文](ROADMAP.zh-CN.md) · [Project home](README.md) · [Documentation](docs/README.md)
 
-**Current state** · The [12 decision examples](examples/contract.test.mjs) and [replay tests](test/replay.test.mjs) pass. [Three synthetic interfaces](examples/queue.json) share the same decision logic. The [single-host ledger](docs/en/replay.md#replay-across-processes) passes concurrency and restart tests. [Receipt review](docs/en/replay.md#review-receipt-disputes) passes offline checks. The [read-only Observer](docs/en/observer.md) now reports outcomes and gaps. Next, present them in a bilingual offline Console.
+**Current state** · The [12 decision examples](examples/contract.test.mjs) and [replay tests](test/replay.test.mjs) pass. [Three synthetic interfaces](examples/queue.json) share the same decision logic. The [single-host ledger](docs/en/replay.md#replay-across-processes) passes concurrency and restart tests. [Receipt review](docs/en/replay.md#review-receipt-disputes) passes offline checks. The [bilingual Observer console](docs/en/observer.md) traces decisions to offline evidence. Next, test changes in risk rates and corrections to threat reports.
 
 M0 through M5 describe the proposed order of work. Change a milestone's status when the acceptance criteria are met and evidence is available. Release dates and versions remain open.
 
@@ -24,8 +24,8 @@ M0 through M5 describe the proposed order of work. Change a milestone's status w
 | 1 · Verified | Receipt review | In the [reordered example](examples/reconcile.json), missing evidence keeps the grant frozen. After review an excess is denied, legitimate work completes and a separate grant remains unaffected. |
 | 2 · Verified | Third interface for M2 | The [queue tests](test/queue.test.mjs) cover legitimate delivery, excess, recipient change, incomparable units, observation only and retries without changing core logic. |
 | 3 · Verified | [Read-only Observer report](docs/en/observer.md) | Reproduce decisions, confirmed outcomes, pending reservations and disputes. Link each to a source and event. Never count a denial as prevention without execution evidence. |
-| 4 · Next | Offline Console demo | Start from a clean copy with one command and inspect bilingual results for legitimate, prohibited and missing-evidence cases. No credentials, network requests or actions. |
-| 5 | Change and intelligence checks | Use synthetic time windows and attributed offline cases to distinguish volume growth, changing risk rates and corrected reports. Deduplicate, reassess affected claims and retain normal controls. |
+| 4 · Verified | [Offline Console demo](docs/en/observer.md) | Start from a clean copy with one command and inspect bilingual results for legitimate, prohibited and missing-evidence cases. No credentials, network requests or actions. |
+| 5 · Next | Change and intelligence checks | Use synthetic time windows and attributed offline cases to distinguish volume growth, changing risk rates and corrected reports. Deduplicate, reassess affected claims and retain normal controls. |
 | 6 | Demo packaging and M3 preparation | Verify startup, shutdown and cleanup on one host. Freeze controls, metrics and authority budgets. Defer AI benefit claims until independent blind testing. |
 
 Select one reproducible gap per iteration. Record user outcomes before and after, remaining uncertainty and the next check. Fix unauthorized actions, disrupted work and false success claims first. Reprioritize every four accepted increments. Continue offline when live access lacks authorization. If no useful hypothesis remains, stop changing code and document why.
