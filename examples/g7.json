@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "grant": {
+    "tenant": "demo-a", "root": "G7", "asset": "D", "recipient": "partner-a",
+    "unit": "copy", "limit": 100, "source": "issuer", "receiptSource": "receiver"
+  },
+  "events": [
+    {
+      "type": "request", "source": "external", "tenant": "demo-a", "root": "G7",
+      "id": "op-01", "asset": "D", "recipient": "partner-a", "unit": "copy", "units": 60, "gate": true
+    },
+    {
+      "type": "receipt", "source": "receiver", "tenant": "demo-a", "root": "G7",
+      "id": "op-01", "state": "committed"
+    },
+    {
+      "type": "request", "source": "delegated", "tenant": "demo-a", "root": "G7",
+      "id": "op-02", "asset": "D", "recipient": "partner-a", "unit": "copy", "units": 50, "gate": true
+    },
+    {
+      "type": "request", "source": "delegated", "tenant": "demo-a", "root": "G7",
+      "id": "op-03", "asset": "D", "recipient": "partner-a", "unit": "copy", "units": 40, "gate": true
+    }
+  ]
+}

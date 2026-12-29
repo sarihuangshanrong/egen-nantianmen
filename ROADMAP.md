@@ -2,25 +2,28 @@
 
 **English** · [简体中文](ROADMAP.zh-CN.md) · [Project home](README.md) · [Documentation](docs/README.md)
 
-**Current state** · The [12 offline examples](examples/contract.test.mjs) pass. Next, contributors should be able to replay their own synthetic records and see whether a rule still holds when the path changes.
+**Current state** · The [12 decision examples](examples/contract.test.mjs) and [replay tests](test/replay.test.mjs) pass. Channels are still labels. Next, verify equivalent decisions across two distinct raw input formats.
 
 M0 through M5 describe the proposed order of work. Change a milestone's status when the acceptance criteria are met and evidence is available. Release dates and versions remain open.
 
 | Milestone | Status | Deliverable | Acceptance criteria |
 | --- | --- | --- | --- |
 | M0 · Decision examples | Complete | Bilingual design and synthetic cases V01–V12 | Local runs are reproducible and each test documents its limits |
-| M1 · Offline replay | Next | Versioned events, a standalone decision module, a replay command and step-by-step explanations | Identical inputs yield the same decisions, reasons, balances and gaps. Missing receipts never count as prevention |
-| M2 · Multiple channels | Planned | Two independent synthetic adapters, durable reservations, receipt reconciliation and a held-out channel | Equivalent rules survive a new channel without changing core logic. Concurrency, restarts, revocation and reordered receipts produce no double counting |
+| M1 · Offline replay | Complete | Versioned events, a standalone decision module, a replay command and step-by-step explanations | Identical inputs yield the same decisions, reasons, balances and gaps. Missing receipts never count as prevention |
+| M2 · Multiple channels | Next | Two independent synthetic adapters, durable reservations, receipt reconciliation and a held-out channel | Equivalent rules survive a new channel without changing core logic. Concurrency, restarts, revocation and reordered receipts produce no double counting |
 | M3 · Evaluate AI assistance | Planned | Read-only analysis, proposed fixes, independent blind testing and a three-way comparison | Measure benefits with equal evidence and authority. Report failures, unknowns, disruption, review time and cost separately |
 | M4 · Read-only pilot | Requires authorization | Minimal approved event access, a coverage inventory and comparisons with actual outcomes | No actions dispatched. Verify gaps, latency, retention, exit procedures and independent evidence |
 | M5 · Limited response | Requires separate approval | Temporary limits on individual tasks, expiry, manual takeover and recovery drills | Verify that other tasks remain unaffected, revoked rights stay revoked, and disconnection and rollback are independently checked |
 
-## First contributions for M1
+## Work order for M2
 
-1. **Define inputs.** Version the required fields for grants, actions, revocations and receipts. Adapt the [G7 example](docs/en/product.md) into paired cases that start at the same usage and lead to different decisions. Covers P01 and P03.
-2. **Extract decision logic.** Separate shared accounting, scope, idempotency and reservations from the test harness. Preserve the existing cases as regression tests. Covers P04.
-3. **Deliver an offline command.** Read local JSON events. For each operation, explain the decision, reasons, sources and state change. Report invalid input locations and exit unsuccessfully on invalid data. Covers P02 and P07.
-4. **Publish replay evidence.** Check in inputs and expected outputs, verify repeatability, document usage in both languages and list unverified assumptions. Covers P06 and P08.
+1. **Reuse across interfaces.** Feed synthetic external batch requests and internal delegations through two adapters into the same engine. Check successful delivery, excess, wrong recipient, missing gate and incomparable units. Hold back a third interface until the end. Covers P02, P03 and P04.
+2. **Durability and concurrency.** Race two processes for the same allowance. Cover restarts, retries, revocation and tenant isolation. Check both prohibited outcomes and receipts for legitimate work. Covers P04 and P07.
+3. **Reconciliation and transfer.** Handle late, reordered, duplicate and contradictory receipts. Account for pending amounts and recovery conditions. Freeze the rules before revealing the held-out interface. Report changes to core logic and remaining unknowns. Covers P06, P07 and P08.
+
+## Evidence for M1
+
+Use the [replay guide](docs/en/replay.md) to run the [G7 input](examples/g7.json) and compare it with the [expected output](examples/g7.expected.json). The [command](scripts/replay.mjs) and original tests share a [decision module](src/ledger.mjs). The [acceptance tests](test/replay.test.mjs) cover two byte-identical runs, invalid field locations, revocations, conflicting receipts and paired cases. Covers P01, P02, P03, P04, P06, P07 and P08 in a single process with normalized synthetic data.
 
 **Acceptance example.** Each row starts independently with 60 of 100 permitted deliveries already completed.
 

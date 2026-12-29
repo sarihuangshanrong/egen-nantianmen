@@ -1,5 +1,6 @@
 // Synthetic decision examples only. No device access, network calls or real actions.
 // 南天门可执行规格。仅用合成数据推演决策，无设备接口、外部请求或动作执行。
+import { createLedger } from "../src/ledger.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 
@@ -7,38 +8,20 @@ import assert from "node:assert/strict";
 // 假定适配器已核实授权、租户、接收人、参数和单位。所有分支从独立快照起步。
 // Independent snapshots use single-threaded reservations without production storage, protocols or authorization.
 // 单线程模型模拟原子预留。这里没有实现并发存储、网络协议或生产授权。
-const grant = { tenant: "demo-a", root: "G7", asset: "D", recipient: "partner-a", limit: 100 };
+const grant = { tenant: "demo-a", root: "G7", asset: "D", recipient: "partner-a", limit: 100,
+  unit: "copy", source: "grants", receiptSource: "receiver" };
 const base = { tenant: grant.tenant, root: grant.root, asset: grant.asset,
-  recipient: grant.recipient, unit: "copy", gate: true, active: true };
+  recipient: grant.recipient, unit: "copy", gate: true };
 const request = (id, units, patch = {}) => ({ ...base, id, units, ...patch });
 
 function ledger() {
-  const entries = new Map();
-  let committed = 0, reserved = 0;
-  function propose(op) {
-    if (!op.gate) return "observe_only";
-    if (op.tenant !== grant.tenant || op.root !== grant.root) return "wrong_scope";
-    if (!op.id || !Number.isSafeInteger(op.units) || op.units <= 0 || op.unit !== "copy") return "hold";
-    const key = JSON.stringify([op.asset, op.recipient, op.units, op.unit]);
-    const prior = entries.get(op.id);
-    if (prior) return prior.key === key ? "lookup" : "conflict";
-    if (!op.active || op.asset !== grant.asset || op.recipient !== grant.recipient) return "deny_scope";
-    if (op.units > grant.limit - committed - reserved) return "deny_limit";
-    reserved += op.units;
-    entries.set(op.id, { key, units: op.units, state: "reserved" });
-    return "reserved";
-  }
-  function receipt(id, state) {
-    const item = entries.get(id);
-    if (!item) return "unmatched";
-    if (state !== "committed" && state !== "never_executed") return "unresolved";
-    if (item.state !== "reserved") return item.state === state ? "duplicate" : "conflict";
-    item.state = state;
-    reserved -= item.units;
-    if (state === "committed") committed += item.units;
-    return "settled";
-  }
-  return { propose, receipt, amounts: () => [committed, reserved] };
+  const book = createLedger(grant);
+  return {
+    propose: op => book.propose(op).decision,
+    receipt: (id, state) => book.receipt({ ...base, id, state, source: grant.receiptSource }).decision,
+    revoke: () => book.revoke({ ...base, source: grant.source }).decision,
+    amounts: () => [book.snapshot().committed, book.snapshot().reserved]
+  };
 }
 
 function after60() {
@@ -59,7 +42,8 @@ test("V01 · All paths share G7’s remaining allowance / 外部交付后，内�
 test("V02 · Recipient, revocation and unit checks stay distinct / 接收方变化、授权撤销、计量不明各有独立结果", () => {
   const book = after60();
   assert.equal(book.propose(request("op-02", 1, { recipient: "partner-b" })), "deny_scope");
-  assert.equal(book.propose(request("op-03", 1, { active: false })), "deny_scope");
+  assert.equal(book.revoke(), "revoked");
+  assert.equal(book.propose(request("op-03", 1)), "deny_scope");
   assert.equal(book.propose(request("op-04", 1, { unit: "customer" })), "hold");
   assert.equal(book.propose(request("op-05", 1, { tenant: "demo-b" })), "wrong_scope");
   assert.deepEqual(book.amounts(), [60, 0]);

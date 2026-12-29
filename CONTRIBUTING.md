@@ -15,7 +15,7 @@ We welcome issues and pull requests in English or Chinese. See the [roadmap](ROA
 Use Node.js 22 from the repository root. No dependency installation is needed.
 
 ```sh
-node --test examples/contract.test.mjs
+node --test
 node scripts/check-docs.mjs
 ```
 
@@ -36,7 +36,7 @@ Describe the change, evidence, tests run and any remaining gaps. Keep proposals 
 在仓库根目录使用 Node.js 22 执行以下命令，无需安装依赖。
 
 ```sh
-node --test examples/contract.test.mjs
+node --test
 node scripts/check-docs.mjs
 ```
 

@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "grant": {
+    "tenant": "demo-a",
+    "root": "G7",
+    "asset": "D",
+    "recipient": "partner-a",
+    "unit": "copy",
+    "limit": 100,
+    "source": "issuer",
+    "receiptSource": "receiver"
+  },
+  "steps": [
+    {
+      "index": 0,
+      "type": "request",
+      "source": "external",
+      "id": "op-01",
+      "decision": "reserved",
+      "reason": "within_scope_and_limit",
+      "gaps": [
+        "receipt_pending"
+      ],
+      "balance": {
+        "committed": 0,
+        "reserved": 60,
+        "available": 40,
+        "revoked": false,
+        "frozen": false
+      }
+    },
+    {
+      "index": 1,
+      "type": "receipt",
+      "source": "receiver",
+      "id": "op-01",
+      "decision": "settled",
+      "reason": "committed",
+      "gaps": [],
+      "balance": {
+        "committed": 60,
+        "reserved": 0,
+        "available": 40,
+        "revoked": false,
+        "frozen": false
+      }
+    },
+    {
+      "index": 2,
+      "type": "request",
+      "source": "delegated",
+      "id": "op-02",
+      "decision": "deny_limit",
+      "reason": "limit_exceeded",
+      "gaps": [
+        "prevention_unverified"
+      ],
+      "excess": 10,
+      "balance": {
+        "committed": 60,
+        "reserved": 0,
+        "available": 40,
+        "revoked": false,
+        "frozen": false
+      }
+    },
+    {
+      "index": 3,
+      "type": "request",
+      "source": "delegated",
+      "id": "op-03",
+      "decision": "reserved",
+      "reason": "within_scope_and_limit",
+      "gaps": [
+        "receipt_pending"
+      ],
+      "balance": {
+        "committed": 60,
+        "reserved": 40,
+        "available": 0,
+        "revoked": false,
+        "frozen": false
+      }
+    }
+  ],
+  "pending": [
+    "op-03"
+  ]
+}
