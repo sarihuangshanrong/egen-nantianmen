@@ -15,6 +15,8 @@ node scripts/console.mjs examples/queue.json --out queue-review.html
 
 The first command creates a standalone HTML file in a new temporary directory. The second creates a named file and refuses to overwrite an existing one. The page runs without a server, credentials or network access. Close the tab and delete the HTML and any downloaded reports to clean up. All files include original inputs.
 
+In **Overview**, select the gate to inspect the grant or an orbital node to filter events. Switch to **Delivery review** to hide the map and keep the selection. See the [interface preview and administration guide](interface.md).
+
 | Case | What to check |
 | --- | --- |
 | Mixed activity | Select the two denials to compare excess quantity and a changed recipient. Follow the pending request to its timeout. |

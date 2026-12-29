@@ -8,66 +8,105 @@
   <title>南天门 · Observer</title>
   <style>@@STYLE@@</style>
 </head>
-<body>
-  <header>
-    <div class="wrap top">
-      <svg viewBox="0 0 40 40" class="brand" aria-hidden="true">
-        <path fill="#68e6fe" d="M2 12 20 3l18 9-6 3-12-6-12 6z"/>
-        <path fill="#88aaff" d="M6 17 20 10l14 7v16l-6 3V20l-8-4-8 4v16l-6-3z"/>
-        <path fill="#eaf5ff" d="m20 18 2 6 5 2-5 2-2 7-2-7-5-2 5-2z"/>
-      </svg>
-      <strong>Nantianmen</strong><span class="product">Observer</span>
-      <span class="offline" data-zh="离线演示" data-en="Offline demo"></span>
-      <div class="actions">
-        <button id="language" type="button" aria-label="English / 简体中文"></button>
-        <button id="export" type="button">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v11m-4-4 4 4 4-4M4 14v5h16v-5"/></svg>
-          <span data-zh="导出 JSON" data-en="Export JSON"></span>
-        </button>
-      </div>
+<body data-view="map">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 3.5 5v6q0 7 8.5 11 8.5-4 8.5-11V5zM8 12l3 3 5-6"/></symbol>
+      <symbol id="i-audit" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+      <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="5.5"/><path d="m12 12 9-9m-5 5 3 3m0-6 2 2M7 16h.1"/></symbol>
+      <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 9h18M3 15h18"/></symbol>
+      <symbol id="i-delegated" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 3v4M2 12v3m20-3v3M9 12v2m6-2v2m-4 3h2"/><circle cx="12" cy="3" r="1"/></symbol>
+      <symbol id="i-queue" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+      <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 2.5h9.5L20 7v13a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5ZM15 3v5h4m-11 6 3 3 5-6"/></symbol>
+      <symbol id="i-review" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M7.5 10l2 2 4-4"/></symbol>
+      <symbol id="i-other" viewBox="0 0 24 24"><path d="M5 8v8a3 3 0 0 0 3 3h8M8 5h8"/><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-evidence" viewBox="0 0 24 24"><path d="M18 8V3H4v17h6M8 8h6m-6 4h2"/><circle cx="16" cy="15" r="4.5"/><path d="m19 18 3 3"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor"/></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+      <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9v.5"/></symbol>
+    </defs>
+  </svg>
+  <header class="masthead">
+    <div class="brand"><span class="emblem"></span><strong>Egen</strong> Nantianmen</div>
+    <nav aria-label="视图 / Views">
+      <button id="map-view" aria-pressed="true"><svg class="icon"><use href="#i-shield"/></svg><span data-zh="防御态势" data-en="Overview"></span></button>
+      <button id="audit-view" aria-pressed="false"><svg class="icon"><use href="#i-audit"/></svg><span data-zh="交付审计" data-en="Delivery review"></span></button>
+      <button id="scope" aria-haspopup="dialog"><svg class="icon"><use href="#i-key"/></svg><span data-zh="授权边界" data-en="Grant scope"></span></button>
+    </nav>
+    <div class="actions">
+      <span class="flag" data-zh="离线演示" data-en="Offline demo"></span>
+      <button class="secondary" id="language" aria-label="English / 简体中文"></button>
+      <button class="primary" id="export"><svg class="icon"><use href="#i-export"/></svg><span data-zh="导出 JSON" data-en="Export JSON"></span></button>
     </div>
   </header>
-  <main class="wrap">
-    <div class="heading">
-      <div>
-        <h1 data-zh="交付审计" data-en="Delivery review"></h1>
-        <div id="context"></div>
-      </div>
-      <label id="demo">
-        <span data-zh="合成样例" data-en="Synthetic case"></span>
-        <select id="scenario"></select>
-      </label>
-    </div>
-    <section id="overview" class="panel"></section>
-    <div class="workspace">
-      <section class="panel history">
+  <main class="workspace">
+    <div class="atlas">
+      <section id="sky" aria-labelledby="title">
+        <div class="heading">
+          <div>
+            <div class="eyebrow">OBSERVER <i>/</i> <span data-zh="只读回放" data-en="READ-ONLY REPLAY"></span></div>
+            <h1 id="title"></h1>
+          </div>
+          <div class="actions">
+            <label class="picker"><select id="scenario" aria-label="合成样例 / Synthetic case"></select><svg class="icon"><use href="#i-chevron"/></svg></label>
+            <button class="secondary square" id="motion"></button>
+            <button class="secondary square" id="expand"></button>
+          </div>
+        </div>
+        <div id="scene">
+          <canvas id="stars" aria-hidden="true"></canvas>
+          <svg id="routes" aria-hidden="true"></svg>
+          <button id="gate" aria-haspopup="dialog">
+            <span class="emblem"></span>
+            <span id="gate-label"></span>
+          </button>
+          <div id="nodes"></div>
+        </div>
+        <div class="sky-base">
+          <div id="context"></div>
+          <span class="hint" data-zh="选择节点筛选事件" data-en="Select a node to filter"></span>
+        </div>
+      </section>
+      <section class="history">
         <div class="toolbar">
-          <h2 data-zh="事件记录" data-en="Event log"></h2>
+          <h2><svg class="icon"><use href="#i-audit"/></svg><span data-zh="事件记录" data-en="Event log"></span></h2>
           <span id="count"></span>
-          <select id="filter" aria-label="筛选事件 / Filter events"></select>
+          <label class="picker"><select id="filter" aria-label="筛选事件 / Filter events"></select><svg class="icon"><use href="#i-chevron"/></svg></label>
         </div>
         <div id="columns" aria-hidden="true" class="grid">
-          <span>#</span><span data-zh="来源" data-en="Source"></span>
-          <span data-zh="操作 ID" data-en="Operation"></span>
-          <span data-zh="数量" data-en="Units"></span>
-          <span data-zh="判断" data-en="Decision"></span>
-          <span data-zh="可用余额" data-en="Available"></span>
+          <span>#</span><span data-zh="来源" data-en="Source"></span><span data-zh="操作 ID" data-en="Operation"></span>
+          <span data-zh="数量" data-en="Units"></span><span data-zh="判断" data-en="Decision"></span><span data-zh="可用余额" data-en="Available"></span>
         </div>
         <div id="events"></div>
       </section>
-      <section class="panel inspection" aria-live="polite">
+    </div>
+    <aside class="rail">
+      <section id="overview"></section>
+      <section class="inspection" aria-live="polite">
         <div class="toolbar">
-          <h2 data-zh="证据详情" data-en="Evidence"></h2>
-          <button type="button" id="jump"></button>
+          <h2><svg class="icon"><use href="#i-evidence"/></svg><span data-zh="证据详情" data-en="Evidence"></span></h2>
+          <button class="text-action" id="jump"></button>
         </div>
         <div id="detail"></div>
       </section>
-    </div>
-    <footer>
-      <span data-zh="仅回放合成记录，未连接业务系统。" data-en="Synthetic replay only. No live systems connected."></span>
-      <span>Nantianmen · Observer v1</span>
-    </footer>
+    </aside>
   </main>
+  <footer>
+    <span data-zh="仅回放合成记录，未连接业务系统。" data-en="Synthetic replay only. No live systems connected."></span>
+    <span>Nantianmen · Observer v1</span>
+  </footer>
+  <dialog id="grant-dialog" aria-labelledby="grant-title">
+    <div class="toolbar">
+      <h2 id="grant-title"><svg class="icon"><use href="#i-key"/></svg><span data-zh="授权边界" data-en="Grant scope"></span></h2>
+      <button class="square secondary" id="close" aria-label="关闭 / Close"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="grant-body"></div>
+  </dialog>
   <script type="application/json" id="reports">@@REPORTS@@</script>
   <script>@@SCRIPT@@</script>
 </body>

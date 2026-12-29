@@ -76,3 +76,22 @@ test("Console · Invalid input leaves no output and existing files survive / 错
     assert.equal(readFileSync(existing, "utf8"), "keep me");
   }
 });
+
+test("Console · The map shares the project emblem, offline theme and motion controls / 离线天门与动效", t => {
+  const output = join(directory(t), "map.html");
+  const result = run("--out", output);
+  assert.equal(result.status, 0, result.stderr);
+  const html = readFileSync(output, "utf8");
+  const logo = readFileSync(new URL("../docs/assets/logo.png", import.meta.url));
+  const embedded = html.match(/data:image\/png;base64,([A-Za-z0-9+/=]+)/);
+  assert.ok(embedded, "Expected an embedded project emblem");
+  assert.equal(Buffer.from(embedded[1], "base64").equals(logo), true);
+  assert.equal(html.split("data:image/png;base64,").length, 2);
+  for (const id of ["motion", "audit-view", "map-view", "grant-dialog", "nodes"]) {
+    assert.ok(html.includes('id="' + id + '"'), id);
+  }
+  assert.ok(html.includes("prefers-reduced-motion"));
+  assert.ok(html.includes("--aqua:"));
+  assert.ok(!html.includes("@@"));
+  assert.deepEqual(extract(html).mixed, observe(example));
+});

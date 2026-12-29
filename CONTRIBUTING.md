@@ -8,6 +8,7 @@ We welcome issues and pull requests in English or Chinese. See the [roadmap](ROA
 
 - **Example** · Pair a forbidden outcome with a legitimate task. Change one fact and state what evidence should change the decision. Use fictional data.
 - **Documentation** · Start with the [documentation index](docs/README.md). Keep English and Chinese pages linked to each other. Preserve requirement, incident and test IDs. Flag translation help in your pull request if needed.
+- **Interface** · Follow the [console and administration guide](docs/en/interface.md). Reuse the shared theme and check both languages, keyboard navigation and reduced motion.
 - **Implementation** · Cite the relevant requirement and expected behavior. Add a regression test and explain what it cannot establish. Keep examples offline and independent of live credentials.
 
 ## Before opening a pull request
@@ -29,6 +30,7 @@ Describe the change, evidence, tests run and any remaining gaps. Keep proposals 
 
 - **补充样例** · 为禁止结果配一条相似的正常任务。只改变一个事实，说明什么证据应该改变判断。使用虚构数据。
 - **完善文档** · 从[文档目录](docs/README.md)找到对应页面。保留双语互链和需求、事件、测试编号。如需翻译协助，请在拉取请求中注明。
+- **界面设计** · 遵循[控制台与管理台设计规范](docs/zh-CN/interface.md)，复用共享主题，检查中英文、键盘操作和减少动效设置。
 - **修改实现** · 说明关联需求和预期行为，补充回归测试，写明其验证边界。离线样例不接入真实系统或真实凭据。
 
 ### 提交拉取请求前
