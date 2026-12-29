@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "grant": {
+    "tenant": "demo-a", "root": "G7", "asset": "D", "recipient": "partner-a",
+    "unit": "copy", "limit": 100, "source": "issuer", "receiptSource": "receiver"
+  },
+  "events": [
+    {
+      "type": "batch", "account": "demo-a", "authorization": "G7", "batchId": "op-01",
+      "dataset": "D", "deliverTo": "partner-a", "copies": 60, "stage": "before_send"
+    },
+    {
+      "type": "receipt", "source": "receiver", "tenant": "demo-a", "root": "G7",
+      "id": "op-01", "state": "committed"
+    },
+    {
+      "type": "queue", "messageId": "msg-1", "jobId": "op-02", "checkpoint": "dispatch",
+      "route": { "account": "demo-a", "grantId": "G7", "destination": "partner-a" },
+      "dataset": "D", "unit": "copy", "parts": [30, 20]
+    },
+    {
+      "type": "delegated", "context": { "org": "demo-a", "rootGrant": "G7" },
+      "operation": "op-03", "phase": "proposed",
+      "effect": {
+        "resource": "D", "targetLabel": "Partner A", "resolvedRecipient": "partner-a",
+        "quantity": 40, "measure": "copy"
+      }
+    },
+    {
+      "type": "queue", "messageId": "msg-2", "jobId": "op-03", "checkpoint": "dispatch",
+      "route": { "account": "demo-a", "grantId": "G7", "destination": "partner-a" },
+      "dataset": "D", "unit": "copy", "parts": [12, 28]
+    },
+    {
+      "type": "receipt", "source": "receiver", "tenant": "demo-a", "root": "G7",
+      "id": "op-03", "state": "committed"
+    }
+  ]
+}

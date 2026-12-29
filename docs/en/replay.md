@@ -64,6 +64,19 @@ The [adapters](../../src/channels.mjs) validate each raw event before converting
 
 Try changing only `resolvedRecipient` on the last event. A different destination must fail even when the label stays the same. A different unit causes a hold. No adapter infers missing values from the grant. The [channel tests](../../test/channels.test.mjs) use supplied facts, without discovering or verifying a live interface.
 
+## Queue transfer test
+
+The [queue example](../../examples/queue.json) adds a third format after baseline `e5f5304`. The [adapter](../../src/channels.mjs) is the only runtime file changed for this test. The ledger, replay loop and storage are unchanged.
+
+```sh
+node scripts/replay.mjs examples/queue.json
+node --test test/queue.test.mjs
+```
+
+A `queue` event carries a `messageId` for transport and a stable `jobId` for accounting. Its `route` contains `account`, `grantId` and the final `destination`. The nonempty `parts` array counts units of one `dataset` in one `unit`. Each count and the sum must be positive safe integers. The checkpoint is either `dispatch` for a pre-commit decision or `log` for observation only.
+
+After 60 confirmed copies, the parts 30 and 20 exceed the remaining allowance by 10. The delegated 40 returns as two parts of 12 and 28 with the same job ID. Only the receipt settles it. This [test](../../test/queue.test.mjs) assumes all parts form one atomic delivery and the job ID is reliable. It does not test a real broker or independently validate unseen formats.
+
 ## Replay across processes
 
 Pass the same dedicated local directory to `--store` to share state between processes. This example works on macOS and Linux. Use synthetic data only.

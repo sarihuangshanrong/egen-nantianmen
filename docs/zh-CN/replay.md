@@ -64,6 +64,19 @@ node --test test/channels.test.mjs
 
 试着只改最后一笔的 `resolvedRecipient`。即使显示名相同，换成未授权的接收方也会拒绝。换成不可比较的单位会暂缓。适配器不会从授权中猜测缺失值。[通道测试](../../test/channels.test.mjs)只验证已知映射，不能证明能自动发现或核实真实接口。
 
+## 队列迁移验证
+
+[队列样例](../../examples/queue.json)在冻结版本 `e5f5304` 后引入第三种格式。本次运行代码只改动[适配器](../../src/channels.mjs)，未修改决策账本、回放流程或存储。
+
+```sh
+node scripts/replay.mjs examples/queue.json
+node --test test/queue.test.mjs
+```
+
+`queue` 事件的 `messageId` 标识传输消息，稳定的 `jobId` 用于计量。`route` 包含 `account`、`grantId` 和最终接收方 `destination`。非空数组 `parts` 中的分片共用同一 `dataset` 和 `unit`，每片数量与合计都必须是正的安全整数。`checkpoint` 为 `dispatch` 时可在提交前检查，为 `log` 时仅观察。
+
+交付 60 份后，30 和 20 两个分片合计超额 10 份。受委托的 40 份在队列重投时拆为 12 和 28，操作号不变，收到回执后只结算一次。[测试](../../test/queue.test.mjs)假设所有分片整笔交付、操作号可信。尚未接入真实队列，也没有进行独立盲测。
+
 ## 跨进程回放
 
 用 `--store` 指定本机专用目录，两个进程即可共享同一账本。以下示例适用于 macOS 和 Linux，目录仅用于合成数据。

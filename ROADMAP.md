@@ -2,7 +2,7 @@
 
 **English** · [简体中文](ROADMAP.zh-CN.md) · [Project home](README.md) · [Documentation](docs/README.md)
 
-**Current state** · The [12 decision examples](examples/contract.test.mjs) and [replay tests](test/replay.test.mjs) pass. [Two raw formats](examples/g7-channels.json) now share the same decision logic. The [single-host ledger](docs/en/replay.md#replay-across-processes) passes concurrency and restart tests. [Receipt review](docs/en/replay.md#review-receipt-disputes) passes offline checks. Next, validate a third interface and deliver an offline Observer that business owners can inspect.
+**Current state** · The [12 decision examples](examples/contract.test.mjs) and [replay tests](test/replay.test.mjs) pass. [Three synthetic interfaces](examples/queue.json) share the same decision logic. The [single-host ledger](docs/en/replay.md#replay-across-processes) passes concurrency and restart tests. [Receipt review](docs/en/replay.md#review-receipt-disputes) passes offline checks. Next, deliver a read-only Observer for business owners.
 
 M0 through M5 describe the proposed order of work. Change a milestone's status when the acceptance criteria are met and evidence is available. Release dates and versions remain open.
 
@@ -10,7 +10,7 @@ M0 through M5 describe the proposed order of work. Change a milestone's status w
 | --- | --- | --- | --- |
 | M0 · Decision examples | Complete | Bilingual design and synthetic cases V01–V12 | Local runs are reproducible and each test documents its limits |
 | M1 · Offline replay | Complete | Versioned events, a standalone decision module, a replay command and step-by-step explanations | Identical inputs yield the same decisions, reasons, balances and gaps. Missing receipts never count as prevention |
-| M2 · Multiple channels | In progress | Two independent synthetic adapters, durable reservations, receipt reconciliation and a held-out channel | Equivalent rules survive a new channel without changing core logic. Concurrency, restarts, revocation and reordered receipts produce no double counting |
+| M2 · Multiple channels | Complete in simulation | Two independent synthetic adapters, durable reservations, receipt reconciliation and a held-out channel | Equivalent rules survive a new channel without changing core logic. Concurrency, restarts, revocation and reordered receipts produce no double counting |
 | M3 · Evaluate AI assistance | Planned | Read-only analysis, proposed fixes, independent blind testing and a three-way comparison | Measure benefits with equal evidence and authority. Report failures, unknowns, disruption, review time and cost separately |
 | M4 · Read-only pilot | Requires authorization | Minimal approved event access, a coverage inventory and comparisons with actual outcomes | No actions dispatched. Verify gaps, latency, retention, exit procedures and independent evidence |
 | M5 · Limited response | Requires separate approval | Temporary limits on individual tasks, expiry, manual takeover and recovery drills | Verify that other tasks remain unaffected, revoked rights stay revoked, and disconnection and rollback are independently checked |
@@ -22,8 +22,8 @@ M0 through M5 describe the proposed order of work. Change a milestone's status w
 | Order | Deliverable | Acceptance criteria |
 | --- | --- | --- |
 | 1 · Verified | Receipt review | In the [reordered example](examples/reconcile.json), missing evidence keeps the grant frozen. After review an excess is denied, legitimate work completes and a separate grant remains unaffected. |
-| 2 · Next | Third interface for M2 | Record the core revision before revealing the held-out format. Adapt only the mapping. Check legitimate completion, excess, recipient change, unknown units, observation only and retries. If the core must change, record the counterexample and keep M2 open. |
-| 3 | Read-only Observer report | Reproduce decisions, confirmed outcomes, pending reservations and disputes. Link each to a source and event. Never count a denial as prevention without execution evidence. |
+| 2 · Verified | Third interface for M2 | The [queue tests](test/queue.test.mjs) cover legitimate delivery, excess, recipient change, incomparable units, observation only and retries without changing core logic. |
+| 3 · Next | Read-only Observer report | Reproduce decisions, confirmed outcomes, pending reservations and disputes. Link each to a source and event. Never count a denial as prevention without execution evidence. |
 | 4 | Offline Console demo | Start from a clean copy with one command and inspect bilingual results for legitimate, prohibited and missing-evidence cases. No credentials, network requests or actions. |
 | 5 | Change and intelligence checks | Use synthetic time windows and attributed offline cases to distinguish volume growth, changing risk rates and corrected reports. Deduplicate, reassess affected claims and retain normal controls. |
 | 6 | Demo packaging and M3 preparation | Verify startup, shutdown and cleanup on one host. Freeze controls, metrics and authority budgets. Defer AI benefit claims until independent blind testing. |
@@ -44,11 +44,11 @@ The [target architecture](docs/en/design.md) is self-hosted. **Core** makes deci
 
 Modes describe authority per integration. Adding a connector or completing a milestone cannot automatically increase authority. The first packaging target is a single-host Docker Compose demo with synthetic inputs. Kubernetes and multi-node operation require separate validation.
 
-## Work order for M2
+## Evidence for M2
 
-1. **Reuse across interfaces (two synthetic formats verified).** [Adapters](src/channels.mjs) map external batches and internal delegations into the same engine. [Paired tests](test/channels.test.mjs) cover successful delivery, excess, wrong recipient, missing gate and incomparable units. Hold back a third interface until the end. Covers P02, P03 and P04.
+1. **Reuse across interfaces (two synthetic formats verified).** [Adapters](src/channels.mjs) map external batches and internal delegations into the same engine. [Paired tests](test/channels.test.mjs) cover successful delivery, excess, wrong recipient, missing gate and incomparable units. These two formats formed the initial baseline. Covers P02, P03 and P04.
 2. **Durability and concurrency (single-host synthetic tests passed).** [Two processes](test/store.test.mjs) compete for 40 remaining units. Only one request for 30 or 20 can reserve units. Two requests for 20 can both settle. Tests also cover restarts, duplicate receipts, revocation, tenant isolation and batch rejection. Covers P04 and P07.
-3. **Reconciliation and transfer (transfer pending).** [Review tests](test/reconcile.test.mjs) cover reordered events, contradictory final states, independent evidence, revocation and over-limit corrections. Follow the [delivery plan](#delivery-plan) for the held-out interface. Covers P06, P07 and P08.
+3. **Reconciliation and transfer.** [Review tests](test/reconcile.test.mjs) cover reordered events, contradictory final states, independent evidence, revocation and over-limit corrections. After freezing the baseline at `e5f5304`, only the [adapter](src/channels.mjs) changed in the runtime. The [queue experiment](docs/en/replay.md#queue-transfer-test) demonstrates one synthetic transfer. It was not an independent blind trial. Covers P06, P07 and P08.
 
 ## Evidence for M1
 
