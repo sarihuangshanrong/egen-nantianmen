@@ -1,6 +1,6 @@
 # Product requirements · Keeping defenses effective as systems change
 
-**English** · [简体中文](../product.md)
+**English** · [简体中文](../zh-CN/product.md) · [Documentation](../README.md)
 
 **Egen Nantianmen 0.1 · Draft** · [Proposal](charter.md) · [Design](design.md) · [Emergency controls](emergency.md) · [Evaluation](evaluation.md)
 

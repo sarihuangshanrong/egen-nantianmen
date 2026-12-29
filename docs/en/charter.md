@@ -1,6 +1,6 @@
 # Egen Nantianmen project proposal
 
-**English** · [简体中文](../charter.md)
+**English** · [简体中文](../zh-CN/charter.md) · [Documentation](../README.md)
 
 **Version 0.1 · December 29, 2026 · Draft for discussion**
 
@@ -57,9 +57,11 @@ If logs exist but business limits are unclear, first inventory facts and gaps. I
 
 ## 5. Initial scope and investment
 
+For current work and acceptance criteria, see the [roadmap](../../ROADMAP.md).
+
 | Phase | Work and participants | Conditions for progression |
 | --- | --- | --- |
-| Research and definition (current) | Product, security and platform teams review incidents, design assumptions and synthetic counterexamples. | Identify a protected outcome, a legitimate path and evidence that could invalidate the protection. |
+| Research and definition | Product, security and platform teams review incidents, design assumptions and synthetic counterexamples. | Identify a protected outcome, a legitimate path and evidence that could invalidate the protection. |
 | Offline evaluation | One platform engineer and one security evaluator replay different paths and test unseen changes. The business owner reviews outcome definitions. | Meet minimum H1 and H3 criteria. Report H2 separately. Include failures and unknowns in totals. |
 | Shadow pilot | Compare existing controls with proposed decisions using approved, minimized records and business receipts. Issue no actions. | Quantify coverage, bypasses, disruption, review time, cost and latency. |
 | Limited enforcement | Business and security owners explicitly authorize one reversible action with an independent recovery path. | Rehearse disconnection, concurrency, revocation and recovery. Review each increase in authority. |
@@ -78,7 +80,8 @@ Existing firewalls, SIEM, identity systems, endpoint protection and model router
 | Confirmed | Emerging risk may justify a preauthorized, temporary restriction on one task. Preserve evidence and expire it automatically. Broader or lasting changes require review. Preset conditions may allow network isolation of a designated workload. Physical power-off always requires human confirmation. |
 | Working assumption | Business owners control changes to limits. Start with synthetic data and no production authority. Require separate approval to restore networking. See [emergency controls](emergency.md). |
 | Confirmed | The GitHub description, README, core documents and acceptance guidance support English and Simplified Chinese with the same identifiers, evidence and limits on authority. |
-| Open | Pilot organization, available evidence, open-source license, operating regions, stack, delivery model, budget and grants per environment. |
+| Confirmed | The project uses the [MIT License](../../LICENSE). Use the [private reporting channel](../../SECURITY.md) for suspected vulnerabilities. |
+| Open | Pilot organization, available evidence, operating regions, stack, delivery model, budget and grants per environment. |
 
 Start the next review with one question. **If an unfamiliar way of working appears tomorrow, how would we know that yesterday's promise has stopped holding?** Use the [evaluation plan](evaluation.md) to decide where to invest.
 

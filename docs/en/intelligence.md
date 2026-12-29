@@ -1,6 +1,6 @@
 # AI agent threats and defensive implications
 
-**English** · [简体中文](../intelligence.md)
+**English** · [简体中文](../zh-CN/intelligence.md) · [Documentation](../README.md)
 
 **Egen Nantianmen · December 29, 2026** · Research through the morning of December 29, Beijing time. This snapshot focuses on Q4 2026 and includes earlier evidence of relevant mechanisms. The latest vendor update included is dated December 28. This review uses public sources with no access to customer environments.
 

@@ -1,6 +1,6 @@
 # System design · How business rules follow actions across paths
 
-**English** · [简体中文](../design.md)
+**English** · [简体中文](../zh-CN/design.md) · [Documentation](../README.md)
 
 **Status** · Version 0.1 proposal. There is no production integration. Each interface describes a responsibility. Deployment depends on where control is possible.
 

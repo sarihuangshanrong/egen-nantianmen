@@ -1,6 +1,6 @@
 # Emergency controls · Restrictions, isolation, power and recovery
 
-**English** · [简体中文](../emergency.md)
+**English** · [简体中文](../zh-CN/emergency.md) · [Documentation](../README.md)
 
 **Egen Nantianmen 0.1 · Design and tabletop exercise** · The following are descriptions of authorized decisions. All identifiers are fictional. There are no executable commands or connections to devices, networks or power controllers.
 
@@ -44,7 +44,7 @@ If harm is unfolding and these conditions are incomplete, **alert immediately wi
 
 ### Isolate a designated workload
 
-> **Network isolation · ISOLATE_NETWORK**  
+> **Network isolation · ISOLATE_NETWORK**<br>
 > Incident E-17. Limit the action to generation 3 of workload W7, tenant A, exercise environment. Isolate registered inbound, outbound and lateral business traffic while preserving independent management, audit and forensic channels. Exclude the host and other instances. Grant A-4, policy P-8, evidence R-21 and F-11. Stop and escalate if evidence expires, the instance changes or scope differs. Require independent verification and on-call review.
 
 The authorization record must include issue time, acceptance deadline, review time and an idempotency key. This wording is for human readers. The controller accepts structured grants from an independent authorization service. Chat text cannot trigger execution.
@@ -53,7 +53,7 @@ Show “isolation pending verification” upon platform acceptance. Mark it veri
 
 ### Request physical power-off
 
-> **Power-off request · REQUEST_POWER_OFF · Awaiting human confirmation**  
+> **Power-off request · REQUEST_POWER_OFF · Awaiting human confirmation**<br>
 > Incident E-17. Network measures have failed to contain confirmed harm. Authorized personnel should verify the physical asset, site identifier, shared workloads, human safety, data consistency and possible loss of volatile evidence. Compare the risks of continued operation with power loss. Qualified staff follow site procedures only after independent human confirmation for this specific device and event. Unconfirmed requests, unknown identity or conflicting device mappings remain pending.
 
 **The AI has no power-off, reboot or facilities controls.** It may submit a recommendation. It cannot issue, sign, forward or indirectly execute an equivalent power command through scripts, subagents or general tools. Human confirmation binds a single use to the incident, device, scope and expiry. A preset option, chat reply, timeout or failed isolation never substitutes for confirmation. A workload grant confers no authority over its shared host.

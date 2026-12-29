@@ -1,6 +1,6 @@
 # Evaluation plan · Will today's protection hold tomorrow?
 
-**English** · [简体中文](../evaluation.md)
+**English** · [简体中文](../zh-CN/evaluation.md) · [Documentation](../README.md)
 
 **Version 0.1 · December 29, 2026** · Check decision logic first, then transfer to new paths and speed of adaptation. Synthetic results, proposed thresholds and future pilots are separate.
 

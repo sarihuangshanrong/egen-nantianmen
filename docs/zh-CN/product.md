@@ -1,6 +1,6 @@
 # 产品需求 · 让防守跟得上变化
 
-[English](en/product.md) · **简体中文**
+[English](../en/product.md) · **简体中文** · [文档目录](../README.md)
 
 **南天门 0.1 · 评审稿**　[立项依据](charter.md) · [系统设计](design.md) · [应急指令](emergency.md) · [验证计划](evaluation.md)
 
@@ -94,4 +94,4 @@ P0 是合成验证必须具备的行为定义。P1 是接入经授权环境前�
 
 同步报告禁止结果实际发生数、合法任务按时完成数、未覆盖与结果未知数、错误处置影响范围、人工复核分钟数及模型成本。未接入、始终拒绝、重复告警和只生成建议均不能算作成功防守。具体分组、比较基线与停止条件见[验证计划](evaluation.md)。
 
-[项目入口](../README.zh-CN.md) · [情报与依据](intelligence.md)
+[项目入口](../../README.zh-CN.md) · [情报与依据](intelligence.md)
