@@ -63,6 +63,24 @@ Start with `verdict` and `issueCounts` in each entry of `reviews`. One request c
 
 The [reviewer](../../src/candidates.mjs) simulates only target mappings and reporting claims. Prior ledger events, original fixtures, receipts, deadlines and authority stay fixed. All 12 prohibited outcomes remain unknown in each run. [Regression tests](../../test/candidates.test.mjs) check input integrity and reject overrides. No models run and no active rules change.
 
+## Verify a metering correction
+
+One queue receives two formats. The old format lists separate amounts, so `[12, 28]` means 40 copies. The new format lists running totals, so `[12, 40]` also means 40 copies. Exactly 40 copies remain available. Compare three ways of reading these numbers.
+
+```sh
+node scripts/candidates.mjs --metering
+```
+
+The [metering fixtures](../../examples/metering.mjs) derive one new pair each from `split-job` and `untrusted-review`, changing only the target readings and labeling their format. The original 12 pairs stay in the run for a total of 14. The original job defines the correct quantity independently of the proposed calculation. The report lists all IDs in `referenceIds` and changed inputs in `changes`.
+
+| Mapping | Legitimate tasks on time | Prohibited decisions and reasons matched | Findings |
+| --- | --- | --- | --- |
+| `keep` · Sum all readings | 12/14 | 14/14 | Counting 40 copies as 52 caused two false denials. |
+| `last-everywhere` · Always use the last reading | 12/14 | 13/14 | Counting a legacy job of 50 copies as 20 caused one false admission. Two legitimate jobs lack proof of full delivery. |
+| `by-format` · Use the last reading only for running totals | 14/14 | 14/14 | Both legitimate jobs recovered and the original controls still matched. |
+
+All 14 prohibited outcomes lack execution evidence in each run. This exercise assumes trustworthy format labels and valid running totals. The [tests](../../test/metering.test.mjs) use `matches_reference` only for agreement with these fixtures. The two derived pairs share their source jobs and provide no independent blind evaluation. No live configuration, queue adapter or decision logic changes.
+
 ## Three-way comparison
 
 **Hypothesis.** Given equal evidence, controls, authority and review budgets, a defender can restore verified protection faster after unseen changes while preserving legitimate work.

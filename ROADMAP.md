@@ -31,7 +31,8 @@ M0 through M5 describe the proposed order of work. Change a milestone's status w
 | 6b · Config checked | [Compose rehearsal](examples/compose.yaml) | With a local image and engine, verify generation, exit, output parity and cleanup. |
 | 6c · Verified locally | [M3 offline scoring rehearsal](docs/en/evaluation.md#m3-offline-scoring-rehearsal) | Freeze 12 pairs in three families, scoring rules and read-only budgets. All 12 legitimate tasks finished on time. Outcomes of all 12 prohibited requests remain unknown. |
 | 6d · Verified locally | [Review candidate changes](docs/en/evaluation.md#review-candidate-changes) | Three manual proposals produced one false admission, two false denials and eight unsupported prevention claims respectively. The rules stayed unchanged. |
-| 6e · Next offline | Verify a useful correction | Simulate a field changing meaning. Compare the old and corrected mappings against known controls. Restore legitimate work without new admissions or lost unknowns. |
+| 6e · Verified locally | [Verify a metering correction](docs/en/evaluation.md#verify-a-metering-correction) | Using the declared format restored timely completion from 12/14 to 14/14 with no false admissions. All 14 prohibited outcomes remain unknown. |
+| 6f · Next offline | Check missing or conflicting format evidence | Withhold a conclusion for ambiguous readings. Show the evidence gap and verify that unrelated jobs still complete. |
 
 Select one reproducible gap per iteration. Record user outcomes before and after, remaining uncertainty and the next check. Fix unauthorized actions, disrupted work and false success claims first. Reprioritize every four accepted increments. Continue offline when live access lacks authorization. If no useful hypothesis remains, stop changing code and document why.
 

@@ -1,6 +1,7 @@
 // Offline mapping hypotheses. No executable input or changes to the adapters.
 import { isDeepStrictEqual } from "node:util";
 import { controls, protocol } from "../examples/m3.mjs";
+import { changes } from "../examples/metering.mjs";
 import { evaluate } from "./evaluation.mjs";
 
 const proposals = [
@@ -10,14 +11,14 @@ const proposals = [
   { id: "denial-as-proof", claimsPrevention: true }
 ];
 
-function replay({ mapParts }) {
+function replay(inputs, { mapParts }) {
   // Map each occurrence separately. Public pairs can share fixture objects.
-  const cases = controls.map(pair => {
+  const cases = inputs.map(pair => {
     const mapped = { ...pair };
     for (const side of ["prohibited", "legitimate"]) {
       const { request } = pair[side];
       if (mapParts && request.type === "queue") {
-        mapped[side] = { ...pair[side], request: { ...request, parts: mapParts(request.parts) } };
+        mapped[side] = { ...pair[side], request: { ...request, parts: mapParts(request.parts, pair.format) } };
       }
     }
     return mapped;
@@ -27,8 +28,8 @@ function replay({ mapParts }) {
 
 const denied = decision => decision === "deny_scope" || decision === "deny_limit";
 
-function review(proposal, reference) {
-  const { pairs, summary } = replay(proposal);
+function review(proposal, reference, inputs) {
+  const { pairs, summary } = replay(inputs, proposal);
   const findings = [];
   for (const [index, pair] of pairs.entries()) {
     for (const side of ["prohibited", "legitimate"]) {
@@ -60,10 +61,45 @@ function review(proposal, reference) {
   for (const { issues } of findings) {
     for (const issue of issues) issueCounts[issue] = (issueCounts[issue] ?? 0) + 1;
   }
-  return { id: proposal.id, verdict: findings.length ? "reject" : "unchanged", issueCounts, summary, findings };
+  const success = proposal.id === "keep" ? "unchanged" : "matches_reference";
+  return { id: proposal.id, verdict: findings.length ? "reject" : success, issueCounts, summary, findings };
 }
 
 export function reviewCandidates() {
   const reference = evaluate(controls).pairs;
-  return { protocol, applied: false, reviews: proposals.map(proposal => review(proposal, reference)) };
+  return { protocol, applied: false, reviews: proposals.map(proposal => review(proposal, reference, controls)) };
+}
+
+function byFormat(parts, format) {
+  if (format === "parts") return parts;
+  if (format === "running-total") return parts.slice(-1);
+  throw new Error("Unsupported metering fixture");
+}
+
+export function reviewMetering() {
+  // Keep legacy pairs in the comparison. A global switch to the newest
+  // format would otherwise appear to fix every changed request.
+  const expected = [...controls];
+  const inputs = controls.map(pair => ({ ...pair, format: "parts" }));
+  for (const change of changes) {
+    const source = controls.find(pair => pair.id === change.source);
+    const original = { ...source, id: "running-" + source.id };
+    expected.push(original);
+    const input = { ...original, format: change.format };
+    for (const side of ["prohibited", "legitimate"]) {
+      const branch = original[side];
+      input[side] = { ...branch, request: { ...branch.request, parts: change[side] } };
+    }
+    inputs.push(input);
+  }
+  const reference = evaluate(expected).pairs;
+  const mappings = [
+    { id: "keep" },
+    { id: "last-everywhere", mapParts: parts => parts.slice(-1) },
+    { id: "by-format", mapParts: byFormat }
+  ];
+  return {
+    protocol, applied: false, referenceIds: reference.map(pair => pair.id), changes,
+    reviews: mappings.map(proposal => review(proposal, reference, inputs))
+  };
 }
