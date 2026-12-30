@@ -36,4 +36,4 @@ node scripts/inbox.mjs --state "$HOME/.nantianmen-tasks"
 
 当前为单机合成验证。支持增量读取、迟到证据复核与独立的操作量基线。未验证真实来源身份、实际交付、模型增益或生产告警送达。
 
-[审计接入与运行手册](docs/zh-CN/monitor.md) · [验收计划](ROADMAP.zh-CN.md#持续推进计划) · [离线回放实验室](docs/zh-CN/observer.md)
+[两路审计接入检查](docs/zh-CN/monitor.md#接入前核对两路审计) · [审计接入与运行手册](docs/zh-CN/monitor.md) · [验收计划](ROADMAP.zh-CN.md#持续推进计划) · [离线回放实验室](docs/zh-CN/observer.md)

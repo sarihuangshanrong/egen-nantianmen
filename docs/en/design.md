@@ -19,6 +19,8 @@
 
 ## Input contract v2
 
+In the [two-export check](monitor.md#check-two-audit-exports), the runtime supplies task and handoff links, the tool supplies the reported outcome and recipient, and a separate ticket defines the intended scope. Join exports on tenant and call ID before tracing by tenant, task and event ID.
+
 A trusted audit adapter assigns and preserves IDs. The `id` of a delegation event is its handoff ID. Each child must reference the immediate parent via `parent`. A task ID alone cannot identify a handoff or a call. Retrying the same record must preserve the ID. When no mapping exists, instrument the runtime to emit handoff events asynchronously. Never rely on a model to invent or attest correlation IDs.
 
 | Fields | Contract |

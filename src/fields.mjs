@@ -10,3 +10,6 @@ export function fields(object, schema, location) {
     if (!Object.hasOwn(schema, name)) throw new Error(location + ": unexpected field " + JSON.stringify(name));
   }
 }
+
+export const auditKey = x => typeof x === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$/.test(x);
+export const auditTime = x => typeof x === "string" && x.length === 24 && new Date(x).toISOString() === x;

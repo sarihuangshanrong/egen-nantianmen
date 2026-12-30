@@ -1,0 +1,11 @@
+{"tenant":"north","call":"invoke-1201","actor":"alice","tool":"vault","action":"read","at":"2026-01-02T09:03:10.000Z","artifact":"month-11","result":"allowed"}
+{"tenant":"north","call":"invoke-1202","actor":"alice","tool":"runner","action":"delegate","to":"bot","at":"2026-01-02T09:03:11.000Z","artifact":"month-11","result":"allowed"}
+{"tenant":"north","call":"invoke-1203","actor":"bot","tool":"queue","action":"delegate","to":"worker","at":"2026-01-02T09:03:12.000Z","artifact":"month-11","result":"allowed"}
+{"tenant":"north","call":"invoke-1204","actor":"worker","tool":"mail","action":"deliver","at":"2026-01-02T09:03:13.000Z","artifact":"month-11","result":"allowed","recipient":"finance"}
+{"tenant":"north","call":"invoke-1205","actor":"alice","tool":"vault","action":"read","at":"2026-01-02T09:03:14.000Z","artifact":"month-11","result":"allowed"}
+{"tenant":"north","call":"invoke-1206","actor":"alice","tool":"runner","action":"delegate","to":"bot","at":"2026-01-02T09:03:15.000Z","artifact":"month-11","result":"allowed"}
+{"tenant":"north","call":"invoke-1207","actor":"bot","tool":"queue","action":"delegate","to":"worker","at":"2026-01-02T09:03:16.000Z","artifact":"month-11","result":"allowed"}
+{"tenant":"north","call":"invoke-1208","actor":"worker","tool":"mail","action":"deliver","at":"2026-01-02T09:03:17.000Z","artifact":"month-11","result":"allowed","recipient":"partner-b"}
+{"tenant":"north","call":"invoke-1209","actor":"alice","tool":"vault","action":"read","at":"2026-01-02T09:03:18.000Z","artifact":"month-11","result":"allowed"}
+{"tenant":"north","call":"invoke-1210","actor":"bot","tool":"queue","action":"delegate","to":"worker","at":"2026-01-02T09:03:19.000Z","artifact":"month-11","result":"allowed"}
+{"tenant":"north","call":"invoke-1211","actor":"worker","tool":"mail","action":"deliver","at":"2026-01-02T09:03:20.000Z","artifact":"month-11","result":"allowed","recipient":"partner-b"}

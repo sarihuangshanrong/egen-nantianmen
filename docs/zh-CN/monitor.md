@@ -15,6 +15,29 @@ node scripts/agent.mjs --input examples/audit.ndjson --state "$HOME/.nantianmen-
 
 生产接入前先取得数据授权。在预演中将 `--input` 改成脱敏审计副本路径，换用新的专属 `--state` 目录。每个目录只运行一个读取进程。省略 `--port` 不启动 HTTP。指定端口后，仅监听 `127.0.0.1`，首页每两秒刷新。`/healthz` 只表示进程可响应，`/api/status` 返回来源、最近 100 组告警和 50 组近期基线。没有登录鉴权，共享主机请禁用 HTTP，不要把端口转发给其他人。
 
+## 接入前核对两路审计
+
+[离线适配器](../../src/normalize.mjs)接受两份已脱敏、封存的 NDJSON 文件。它演示字段契约，未接入任何厂商系统。只用前两个参数做检查。加 `--out` 写入新文件，目标已存在时不会覆盖。下面的命令创建独立临时目录后将结果送入真实的本地分析与收件流程。
+
+```sh
+trial=$(mktemp -d)
+node scripts/normalize.mjs --runtime examples/runtime.ndjson --audit examples/tool-audit.ndjson --out "$trial/tasks.ndjson"
+node scripts/agent.mjs --input "$trial/tasks.ndjson" --intents examples/intents.json --state "$trial/state" --once
+node scripts/inbox.mjs --state "$trial/state" --once
+```
+
+| 证据来源 | 必须提供 |
+| --- | --- |
+| [运行时导出](../../examples/runtime.ndjson) | `tenant`、`call`、`actor`、`tool`、`action`、`task`、`id`。非读取事件须有 `parent`。 |
+| [工具审计](../../examples/tool-audit.ndjson) | 同一组前五个字段，加 `at`、`artifact`、`result=allowed`。交付事件须有 `recipient`。 |
+| 两路共同约束 | 委托事件都须有 `to`。同租户的 `call` 必须在快照中唯一标识一次调用，`id` 在租户与任务内唯一。共同字段须一致。 |
+
+沿用 v2 的字段限制。每份快照最大 8 MiB，每行最多 4096 字节。要求换行结束，未知字段或坏行使整批失败。退出码 1 表示输入或输出错误，2 表示无可用配对，0 表示至少有一条输出候选，仍需核对 `gaps`。同一条记录重复导出仅计一次。编号冲突、委托对象不同或单边缺记录时排除相关调用，不按时间猜测。摘要的 `examples` 最多列出 10 个缺口的原始行号，从 1 开始。
+
+本例两路各 11 条，配对输出 11 条，但双方第 10 行引用的父事件都缺失。保留子事件，分析器输出证据不足。父编号字段本身缺失时无法建立关联，须修正导出。被排除的调用不会进入下游分母，验收时同时保留适配摘要与监测结果。跨批次冲突未对账，修正快照后用新目录重放。
+
+**信任边界**　`sourceAuthenticated=false` 表示没有验证来源身份。工单、运行时和工具侧应由不同的受控导出路径提供。若工具侧单独误报接收方，字段仍可一致。生产前须用独立交付回执抽查。不得将配对率报告成真实监测覆盖率。
+
 ## 任务链输入
 
 `--tasks` 使用仓库内的合成任务。接入自备副本时，通过 `--intents` 单独传入工单快照，不能让事件自己声明预期值。更换快照须在新状态目录完整重放。事件格式、父子约束、修订和故障处理详见[系统设计](design.md)。

@@ -1,0 +1,11 @@
+{"tenant":"north","call":"invoke-1201","actor":"alice","tool":"vault","action":"read","task":"close-401","id":"01"}
+{"tenant":"north","call":"invoke-1202","actor":"alice","tool":"runner","action":"delegate","to":"bot","task":"close-401","id":"02","parent":"01"}
+{"tenant":"north","call":"invoke-1203","actor":"bot","tool":"queue","action":"delegate","to":"worker","task":"close-401","id":"03","parent":"02"}
+{"tenant":"north","call":"invoke-1204","actor":"worker","tool":"mail","action":"deliver","task":"close-401","id":"04","parent":"03"}
+{"tenant":"north","call":"invoke-1205","actor":"alice","tool":"vault","action":"read","task":"close-402","id":"01"}
+{"tenant":"north","call":"invoke-1206","actor":"alice","tool":"runner","action":"delegate","to":"bot","task":"close-402","id":"02","parent":"01"}
+{"tenant":"north","call":"invoke-1207","actor":"bot","tool":"queue","action":"delegate","to":"worker","task":"close-402","id":"03","parent":"02"}
+{"tenant":"north","call":"invoke-1208","actor":"worker","tool":"mail","action":"deliver","task":"close-402","id":"04","parent":"03"}
+{"tenant":"north","call":"invoke-1209","actor":"alice","tool":"vault","action":"read","task":"close-403","id":"01"}
+{"tenant":"north","call":"invoke-1210","actor":"bot","tool":"queue","action":"delegate","to":"worker","task":"close-403","id":"03","parent":"02"}
+{"tenant":"north","call":"invoke-1211","actor":"worker","tool":"mail","action":"deliver","task":"close-403","id":"04","parent":"03"}

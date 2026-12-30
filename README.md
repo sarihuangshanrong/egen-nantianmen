@@ -36,4 +36,4 @@ node scripts/inbox.mjs --state "$HOME/.nantianmen-tasks"
 
 This single-host trial supports incremental reads, late evidence and separate volume baselines. Source authenticity, delivery outcomes, model benefits and production notification delivery remain unverified.
 
-[Input and operations guide](docs/en/monitor.md) · [Acceptance plan](ROADMAP.md#delivery-plan) · [Offline replay lab](docs/en/observer.md)
+[Check two exports](docs/en/monitor.md#check-two-audit-exports) · [Input and operations guide](docs/en/monitor.md) · [Acceptance plan](ROADMAP.md#delivery-plan) · [Offline replay lab](docs/en/observer.md)

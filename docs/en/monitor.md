@@ -15,6 +15,29 @@ node scripts/agent.mjs --input examples/audit.ndjson --state "$HOME/.nantianmen-
 
 Obtain data approval before integration. For a trial, point `--input` at a sanitized audit copy and use a fresh private `--state` directory. Use one reader per directory. Omit `--port` to disable HTTP. Otherwise the console binds only to `127.0.0.1` and refreshes every two seconds. `/healthz` indicates process availability only. `/api/status` returns source health, the latest 100 alert groups and 50 recent profiles. The console has no authentication. Disable it on shared hosts and do not forward its port.
 
+## Check two audit exports
+
+The [offline adapter](../../src/normalize.mjs) expects two minimized, closed NDJSON snapshots. This is a field contract with no vendor integration. Use only the first two options to inspect the inputs. Add `--out` to create a new file without overwriting an existing path. These commands run the adapter, monitor and local receiver in a fresh temporary directory.
+
+```sh
+trial=$(mktemp -d)
+node scripts/normalize.mjs --runtime examples/runtime.ndjson --audit examples/tool-audit.ndjson --out "$trial/tasks.ndjson"
+node scripts/agent.mjs --input "$trial/tasks.ndjson" --intents examples/intents.json --state "$trial/state" --once
+node scripts/inbox.mjs --state "$trial/state" --once
+```
+
+| Evidence | Required fields |
+| --- | --- |
+| [Runtime export](../../examples/runtime.ndjson) | `tenant`, `call`, `actor`, `tool`, `action`, `task`, `id`. Non-read events require `parent`. |
+| [Tool audit](../../examples/tool-audit.ndjson) | The same first five fields plus `at`, `artifact`, `result=allowed`. Deliveries require `recipient`. |
+| Both | Delegations require `to` in both files. A `call` identifies one invocation per tenant in the snapshots. Event `id` is unique within a tenant and task. Shared fields must agree. |
+
+Apply v2 field limits. Maximum 8 MiB per snapshot and 4096 bytes per newline-terminated row. Unknown fields and malformed rows fail the entire batch. Exit 1 indicates input or output failure, 2 means no eligible pairs, and 0 indicates at least one eligible pair. Still inspect `gaps`. Identical retries count once. Conflicting IDs, different delegates or unmatched calls exclude those calls. No time-based inference. Summary `examples` identify up to ten gaps by one-based source line numbers.
+
+Both samples have 11 rows and yield 11 pairs, yet line 10 in each references a missing parent. Keep the child for an unknown finding. An absent parent ID field requires a corrected export. Excluded calls never enter the monitor denominator. Retain both the join summary and monitor results. The adapter does not reconcile conflicts across snapshots. Replay corrected snapshots with new state.
+
+**Trust boundary** · `sourceAuthenticated=false` means producer identity is unverified. Use separately controlled exports for tickets, runtime and tools. An incorrect tool-reported recipient can still pass the join. Sample independent delivery receipts before production. Pairing rates cannot establish actual monitoring coverage.
+
 ## Task evidence
 
 `--tasks` runs the bundled synthetic tasks. For separate inputs supply the task snapshot via `--intents`. Events cannot provide their own expected values. A changed snapshot requires replay into fresh state. See [system design](design.md) for event contracts, parent links, revisions and failure modes.

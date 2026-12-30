@@ -4,12 +4,11 @@ import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { deliveryStatus, outbox } from "./delivery.mjs";
 import { lineage } from "./lineage.mjs";
-import { fields } from "./fields.mjs";
+import { fields, auditKey as key, auditTime } from "./fields.mjs";
 
-const key = x => typeof x === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$/.test(x);
 const schema = {
   v: x => x === 1, id: key, tenant: key, agent: key, operation: key,
-  at: x => typeof x === "string" && x.length === 24 && new Date(x).toISOString() === x,
+  at: auditTime,
   result: x => x === "success" || x === "denied",
   records: x => Number.isSafeInteger(x) && x >= 0
 };
