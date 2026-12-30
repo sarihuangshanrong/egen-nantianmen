@@ -4,17 +4,25 @@
 
 [Documentation](docs/README.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
 
-**Egen Nantianmen is an out-of-band monitoring agent for enterprise security teams.** A task can move from a human to an agent and across tools with every call allowed, yet depart from its approved scope. Nantianmen compares audit evidence against an independent task record so an operator can investigate.
+**Egen Nantianmen is a distributed security sentinel project for AI agents.** Each sentinel reads local audit copies and traces delegated tasks across identities and tools. It can flag a delivery outside the approved scope even when every call was allowed. Application traffic follows its existing path.
 
 ## Architecture
 
-![Business calls remain independent. Task approvals and audit events enter separately and commit locally.](docs/assets/monitor.drawio.svg)
+![Independent monitors share a one-way handoff summary. Advisory signals remain separate from local verdicts.](docs/assets/sentinels.drawio.svg)
 
-Business services never call Nantianmen. The runtime or audit exporter must preserve task and delegation IDs. The monitor only reads copies. The local inbox acknowledges notifications. The dashed enterprise integration is planned. [System design and failure boundaries](docs/en/design.md) · [Task evidence diagram](docs/assets/task-evidence.drawio.svg)
+The runtime or exporter must preserve task and delegation IDs. No central service or model key is required. Continuous monitoring runs locally. Two processes on one machine demonstrate cooperation. Cross-host transport is pending. [Sentinels and trust boundaries](docs/en/sentinels.md) · [Single-node design](docs/en/design.md)
+
+## Run the two-sentinel drill
+
+Use Node.js 22.15 or later.
+
+```sh
+node scripts/sentinels.mjs
+```
+
+The delivery node initially sees three incomplete tasks. Two summaries distinguish a match, a recipient deviation and an unresolved gap. After the origin exits, a local audit backfill still triggers an independent alert.
 
 ## Inspect a delegated delivery
-
-Use Node.js 22.15 or later. No model keys are required.
 
 ```sh
 node scripts/agent.mjs --tasks --state "$HOME/.nantianmen-tasks" --port 18761

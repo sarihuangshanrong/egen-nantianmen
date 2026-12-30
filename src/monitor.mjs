@@ -108,6 +108,7 @@ export function monitor({ input, state, intents = [] }) {
   const recent = db.prepare("SELECT data FROM alerts ORDER BY updated DESC LIMIT 100");
   const active = db.prepare("SELECT scope,data FROM profiles ORDER BY updated DESC LIMIT 50");
   let available = false;
+  let sampledAt = null;
   let closed = false;
   const decoder = new TextDecoder("utf-8", { fatal: true });
 
@@ -155,6 +156,7 @@ export function monitor({ input, state, intents = [] }) {
   }
 
   function poll() {
+    sampledAt = null;
     db.exec("BEGIN IMMEDIATE");
     try {
       const cursor = load();
@@ -175,6 +177,7 @@ export function monitor({ input, state, intents = [] }) {
       if (lines.length || JSON.stringify(cursor) !== JSON.stringify(load())) save.run(JSON.stringify(cursor));
       db.exec("COMMIT");
       available = true;
+      if (!cursor.pendingBytes && !cursor.skipping) sampledAt = Date.now();
       return notices;
     } catch (error) {
       db.exec("ROLLBACK");
@@ -200,5 +203,10 @@ export function monitor({ input, state, intents = [] }) {
       })
     };
   }
-  return { poll, view, close() { if (!closed) db.close(); closed = true; } };
+  return {
+    poll, view,
+    handoff: route => chains.handoff(route, sampledAt),
+    assess: (route, leaf, packet) => chains.assess(route, leaf, packet, sampledAt),
+    close() { if (!closed) db.close(); closed = true; }
+  };
 }

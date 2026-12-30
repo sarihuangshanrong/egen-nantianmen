@@ -1,4 +1,5 @@
 // Task intent is a separate, operator-provided snapshot. Audit events never set it.
+import { handoffs, linkGap } from "./handoffs.mjs";
 import { fields } from "./fields.mjs";
 
 const scopeOf = e => JSON.stringify([e.tenant, e.task]);
@@ -95,10 +96,8 @@ export function lineage(db, intents, { key, timestamp }) {
       if (!child) {
         report.actual = { artifact: e.artifact, recipient: e.recipient };
       } else {
-        if (e.action === "deliver") return unknown("invalid_parent");
-        if (e.artifact !== child.artifact) return unknown("artifact_gap");
-        if ((e.to ?? e.actor) !== child.actor) return unknown("actor_gap");
-        if (e.at > child.at) return unknown("time_conflict");
+        const gap = linkGap(e, child);
+        if (gap) return unknown(gap);
       }
       if (e.action === "read") break;
       id = e.parent;
@@ -135,5 +134,6 @@ export function lineage(db, intents, { key, timestamp }) {
       }
     }
   }
-  return { ingest, flush, coverage, recent: () => list.all().map(row => JSON.parse(row.data)) };
+  return { ...handoffs(get, latest, maxDepth), ingest, flush, coverage,
+    recent: () => list.all().map(row => JSON.parse(row.data)) };
 }

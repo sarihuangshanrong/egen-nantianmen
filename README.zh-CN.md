@@ -4,17 +4,25 @@
 
 [文档](docs/README.md) · [开发路线](ROADMAP.zh-CN.md) · [参与贡献](CONTRIBUTING.md#中文贡献指南) · [安全报告](SECURITY.md#中文安全政策) · [MIT 许可证](LICENSE)
 
-**南天门是面向企业的旁路监测 Agent。** 当任务从人交给智能体、再跨工具委托给其他身份时，每一步都可能获准，整条任务却偏离了工单。南天门将独立的任务约束与审计记录逐步核对，给值班人员可复查的证据。
+**南天门是面向 AI 智能体的分布式安全哨兵项目。** 业务继续走原有路径。每个哨兵从本地审计副本追踪身份、工具与委托，发现单步都获准、最终交付却偏离工单的任务。
 
 ## 系统架构
 
-![业务调用与监测独立，工单和审计分别输入，在本地提交证据和结论。](docs/assets/monitor.zh-CN.drawio.svg)
+![两个哨兵独立监测，单向传递委托摘要，辅助信号与本地判定分开。](docs/assets/sentinels.zh-CN.drawio.svg)
 
-业务服务不调用南天门。运行时或审计导出端须保留任务与委托编号，监测进程只读副本。已实现本机收件确认，虚线框内的企业告警平台尚未接通。[系统设计与故障边界](docs/zh-CN/design.md) · [任务链判定图](docs/assets/task-evidence.zh-CN.drawio.svg)
+运行时或审计导出端须保留任务和委托编号。无需中心服务或模型密钥。当前已验证单机持续监测及本机双进程演练，跨主机通信尚未开放。[哨兵协作与信任边界](docs/zh-CN/sentinels.md) · [单机设计](docs/zh-CN/design.md)
+
+## 演练双哨兵协作
+
+使用 Node.js 22.15 或更高版本。
+
+```sh
+node scripts/sentinels.mjs
+```
+
+交付端起初只能看到三条不完整的任务。两份摘要帮助区分匹配、接收方偏离和证据不足。发起端退出后，交付端仍可依据本地补录独立告警。
 
 ## 复核一次跨身份交付
-
-使用 Node.js 22.15 或更高版本，无需模型密钥。
 
 ```sh
 node scripts/agent.mjs --tasks --state "$HOME/.nantianmen-tasks" --port 18761

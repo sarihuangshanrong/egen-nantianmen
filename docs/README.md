@@ -14,6 +14,7 @@ Start with the roadmap to find the next task. For current behavior and limits, s
 | --- | --- | --- |
 | [Roadmap](../ROADMAP.md) | [开发路线图](../ROADMAP.zh-CN.md) | Milestones and acceptance criteria · 里程碑与验收条件 |
 | [Delivery plan](../ROADMAP.md#delivery-plan) | [持续推进计划](../ROADMAP.zh-CN.md#持续推进计划) | Next outcomes and review cadence · 近期交付与复盘节奏 |
+| [Distributed sentinels](en/sentinels.md) | [分布式安全哨兵](zh-CN/sentinels.md) | Two-process drill and trust boundaries · 双进程演练与信任边界 |
 | [Monitoring agent](en/monitor.md) | [旁路监测接入](zh-CN/monitor.md) | Current runtime, audit fields and alerts · 当前运行方式、审计字段与告警 |
 | [Observer report](en/observer.md) | [只读交付报告](zh-CN/observer.md) | Decisions and outcome evidence · 规则判断与结果证据 |
 | [Console and administration UI](en/interface.md) | [控制台与管理台设计规范](zh-CN/interface.md) | Shared theme, interaction and accessibility · 共享主题、交互与无障碍 |
