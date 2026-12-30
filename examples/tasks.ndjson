@@ -1,0 +1,11 @@
+{"v":2,"tenant":"north","task":"close-401","id":"01","at":"2026-01-02T09:03:10.000Z","actor":"alice","tool":"vault","action":"read","artifact":"month-11","result":"allowed"}
+{"v":2,"tenant":"north","task":"close-401","id":"02","at":"2026-01-02T09:03:11.000Z","actor":"alice","tool":"runner","action":"delegate","artifact":"month-11","result":"allowed","parent":"01","to":"bot"}
+{"v":2,"tenant":"north","task":"close-401","id":"03","at":"2026-01-02T09:03:12.000Z","actor":"bot","tool":"queue","action":"delegate","artifact":"month-11","result":"allowed","parent":"02","to":"worker"}
+{"v":2,"tenant":"north","task":"close-401","id":"04","at":"2026-01-02T09:03:13.000Z","actor":"worker","tool":"mail","action":"deliver","artifact":"month-11","result":"allowed","parent":"03","recipient":"finance"}
+{"v":2,"tenant":"north","task":"close-402","id":"01","at":"2026-01-02T09:03:14.000Z","actor":"alice","tool":"vault","action":"read","artifact":"month-11","result":"allowed"}
+{"v":2,"tenant":"north","task":"close-402","id":"02","at":"2026-01-02T09:03:15.000Z","actor":"alice","tool":"runner","action":"delegate","artifact":"month-11","result":"allowed","parent":"01","to":"bot"}
+{"v":2,"tenant":"north","task":"close-402","id":"03","at":"2026-01-02T09:03:16.000Z","actor":"bot","tool":"queue","action":"delegate","artifact":"month-11","result":"allowed","parent":"02","to":"worker"}
+{"v":2,"tenant":"north","task":"close-402","id":"04","at":"2026-01-02T09:03:17.000Z","actor":"worker","tool":"mail","action":"deliver","artifact":"month-11","result":"allowed","parent":"03","recipient":"partner-b"}
+{"v":2,"tenant":"north","task":"close-403","id":"01","at":"2026-01-02T09:03:18.000Z","actor":"alice","tool":"vault","action":"read","artifact":"month-11","result":"allowed"}
+{"v":2,"tenant":"north","task":"close-403","id":"03","at":"2026-01-02T09:03:19.000Z","actor":"bot","tool":"queue","action":"delegate","artifact":"month-11","result":"allowed","parent":"02","to":"worker"}
+{"v":2,"tenant":"north","task":"close-403","id":"04","at":"2026-01-02T09:03:20.000Z","actor":"worker","tool":"mail","action":"deliver","artifact":"month-11","result":"allowed","parent":"03","recipient":"partner-b"}

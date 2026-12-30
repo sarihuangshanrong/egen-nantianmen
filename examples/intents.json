@@ -1,0 +1,5 @@
+[
+  {"tenant": "north", "task": "close-401", "initiator": "alice", "artifact": "month-11", "recipient": "finance"},
+  {"tenant": "north", "task": "close-402", "initiator": "alice", "artifact": "month-11", "recipient": "finance"},
+  {"tenant": "north", "task": "close-403", "initiator": "alice", "artifact": "month-11", "recipient": "finance"}
+]

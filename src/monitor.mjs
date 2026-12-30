@@ -2,6 +2,7 @@
 import { constants, closeSync, fstatSync, lstatSync, mkdirSync, openSync, readSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { lineage } from "./lineage.mjs";
 import { fields } from "./fields.mjs";
 
 const key = x => typeof x === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$/.test(x);
@@ -58,7 +59,7 @@ function readBatch(path, cursor) {
   }
 }
 
-export function monitor({ input, state }) {
+export function monitor({ input, state, intents = [] }) {
   const path = resolve(input);
   mkdirSync(state, { mode: 0o700, recursive: true });
   const directory = lstatSync(state);
@@ -87,6 +88,13 @@ export function monitor({ input, state }) {
     db.close();
     throw new Error("Use a separate state directory for each source");
   }
+  let chains;
+  try {
+    chains = lineage(db, intents, { key, timestamp: schema.at });
+  } catch (error) {
+    db.close();
+    throw error;
+  }
   const save = db.prepare("INSERT OR REPLACE INTO checkpoint VALUES(1,?)");
   const known = db.prepare("SELECT body FROM seen WHERE tenant=? AND id=?");
   const remember = db.prepare("INSERT INTO seen VALUES(?,?,?)");
@@ -100,15 +108,16 @@ export function monitor({ input, state }) {
   let closed = false;
   const decoder = new TextDecoder("utf-8", { fatal: true });
 
-  function consume(line, cursor, notices) {
+  function consume(line, cursor, notices, dirty) {
     let e;
     try {
       e = JSON.parse(decoder.decode(line));
-      fields(e, schema, "audit");
+      if (e?.v !== 2) fields(e, schema, "audit");
     } catch {
       cursor.invalid++;
       return;
     }
+    if (e.v === 2) return chains.ingest(e, cursor, dirty);
     const { tenant, agent, operation, result, records, id, at } = e;
     const body = JSON.stringify([at, agent, operation, result, records]);
     const prior = known.get(tenant, id);
@@ -156,7 +165,9 @@ export function monitor({ input, state }) {
         return [];
       }
       const notices = [];
-      for (const line of lines) consume(line, cursor, notices);
+      const dirty = new Map();
+      for (const line of lines) consume(line, cursor, notices, dirty);
+      chains.flush(dirty, cursor, notices);
       if (lines.length || JSON.stringify(cursor) !== JSON.stringify(load())) save.run(JSON.stringify(cursor));
       db.exec("COMMIT");
       available = true;
@@ -168,12 +179,14 @@ export function monitor({ input, state }) {
   }
 
   function view(now = Date.now()) {
-    const { accepted, invalid, duplicates, rotations, pendingBytes, lastAt } = load();
+    const cursor = load();
+    const { accepted, invalid, duplicates, rotations, pendingBytes, lastAt } = cursor;
     const age = now - Date.parse(lastAt);
     const status = !available ? "unavailable" : !lastAt ? "waiting" :
       age < -60000 ? "clock_skew" : age > 300000 ? "stale" : "current";
     return {
       status, accepted, invalid, duplicates, rotations, pendingBytes, lastAt,
+      chains: chains.recent(), coverage: chains.coverage(cursor),
       alerts: recent.all().map(row => JSON.parse(row.data)),
       profiles: active.all().map(row => {
         const values = JSON.parse(row.data);

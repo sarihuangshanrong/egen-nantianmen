@@ -6,6 +6,15 @@
 
 **Acceptance** · Stopping the monitor requires no application rerouting. On-call staff can trace tenant, workload, operation, baseline and event IDs. Lost visibility must be explicit. Alerts do not establish compromise or enforcement.
 
+## First pilot question
+
+Can an analyst locate a delegated task outside the approved scope even when every call is allowed, and distinguish missing evidence? Preserve task and handoff IDs in runtime instrumentation or audit export without changing the request path. See [lineage design](design.md) and [regression controls](../../test/lineage.test.mjs).
+
+- Compare initiator, artifact and recipient. With identical activity counts, changing only the recipient must change the finding.
+- Show actor, tool and event ID at each step. Keep missing handoffs unknown. Late or conflicting evidence must revise affected conclusions.
+- Report tasks without observed deliveries separately from unattributable deliveries. Reconcile a sample against independent records to measure upstream omissions.
+- Compare analyst review time, attribution errors and unresolved cases against manual log inspection. If tracing does not improve outcomes, revisit data contracts before adding models or authority.
+
 ## Archived proposal
 
 **Egen Nantianmen 0.1 · Draft** · [Proposal](charter.md) · [Design](design.md) · [Emergency controls](emergency.md) · [Evaluation](evaluation.md)

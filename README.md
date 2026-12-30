@@ -4,36 +4,30 @@
 
 [Documentation](docs/README.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
 
-**Egen Nantianmen is an out-of-band monitoring agent for enterprise security teams.** It continuously reads copies of existing audit events, learns baselines per tenant, workload and operation, and surfaces anomalies and evidence gaps for investigation.
-
-Business calls keep their existing route. Nantianmen never forwards requests, grants permissions or blocks operations. An outage can create a monitoring gap while business traffic continues.
+**Egen Nantianmen is an out-of-band monitoring agent for enterprise security teams.** A task can move from a human to an agent and across tools with every call allowed, yet depart from its approved scope. Nantianmen compares audit evidence against an independent task record so an operator can investigate.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  subgraph business["Existing infrastructure"]
-    A["External entry / Internal agent"] --> B["Application"] --> C["Tools / Data"]
-  end
-  B -.Async audit copy.-> D["Read-only NDJSON"]
-  subgraph monitor["Nantianmen · Independent process"]
-    D --> E["Tail and deduplicate"] --> F["Learn and detect"] --> G["Group alerts"]
-    E --> H["Source health"]
-  end
-  G --> I["Local console / JSON output"]
-  H --> I
-```
+![Business calls remain independent. Task approvals and audit events enter separately and commit locally.](docs/assets/monitor.drawio.svg)
 
-## Run the monitor
+Business services never call Nantianmen. The runtime or audit exporter must preserve task and delegation IDs. The monitor only reads copies. Dashed boxes denote future delivery and enterprise integrations. [System design and failure boundaries](docs/en/design.md) · [Task evidence diagram](docs/assets/task-evidence.drawio.svg)
 
-Use Node.js 22.15 or later. No model keys are required. This command reads only the synthetic audit copy bundled with the repository.
+## Inspect a delegated delivery
+
+Use Node.js 22.15 or later. No model keys are required.
 
 ```sh
-node scripts/agent.mjs --demo --state "$HOME/.nantianmen-demo" --port 18761
+node scripts/agent.mjs --tasks --state "$HOME/.nantianmen-tasks" --port 18761
 ```
 
-Open the [local console](http://127.0.0.1:18761/), switch to English and select **Volume spike**. In `audit-0019` the support agent exported 216 rows against a median of 24. Use the event ID to verify the job and its recipient. A deviation alone cannot establish data loss.
+Open the [local console](http://127.0.0.1:18761/) and switch to English. All three synthetic tasks report allowed calls and require delivery to finance.
 
-**Current stage** · Single-host engineering trial. Continuous file ingestion, checkpoints, rolling medians, upstream denial alerts and source health are available. Enterprise collectors, reliable delivery, multi-user access controls and model analysis remain open.
+| Task | Evidence | Finding |
+| --- | --- | --- |
+| `close-401` | Two handoffs ending at `finance` | Matches the checked fields |
+| `close-402` | Same handoffs ending at `partner-b` | Review the discrepancy. Intent remains unknown. |
+| `close-403` | Missing delegation event `02` | Insufficient evidence, pending a late record |
+
+This single-host trial supports incremental reads, late evidence and separate volume baselines. Source authenticity, delivery outcomes, model benefits and production notification delivery remain unverified.
 
 [Input and operations guide](docs/en/monitor.md) · [Acceptance plan](ROADMAP.md#delivery-plan) · [Offline replay lab](docs/en/observer.md)

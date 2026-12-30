@@ -9,8 +9,9 @@
 | Order | Deliverable | Acceptance evidence |
 | --- | --- | --- |
 | 1 · Single host verified | [Continuous ingestion](scripts/agent.mjs), [baselines and alerts](src/monitor.mjs) | A [running process](test/agent.test.mjs) detects an append. Restart resumes. Duplicates, malformed rows and other tenants do not train this profile. Tested on synthetic data only. |
+| 1b · Single host verified | [Task lineage](docs/en/design.md) | [Controls](test/lineage.test.mjs) distinguish matching recipients, scope drift and evidence gaps. Late or conflicting records revise earlier findings. |
 | 2 · Next | Reliable delivery and process health | Use a local test receiver to exercise exit after commit, downtime, retries and lost acknowledgments. Deduplicate by stable alert ID. Report undelivered count, oldest backlog age and lost records. |
-| 3 · Planned | Existing enterprise audit pipelines | Map sanitized application and tool audit formats, units and privileges. Make gaps visible across rotation, backlog, truncation, reordering and full disks. Set storage limits and retention. |
+| 3 · Planned | Existing enterprise audit pipelines | Preserve task and delegation IDs in runtime instrumentation or audit export without changing request routes. Map sanitized application and tool audit formats, units and privileges. Make gaps visible across rotation, backlog, truncation, reordering and full disks. Set storage limits and retention. |
 | 4 · Planned | Triage and continuous learning | Separate tickets, false alarms and unknowns by tenant. Replay business peaks and rare anomalies. Compare false alarms per shift, detection lag and review time. Keep high-risk events out of automatic learning. |
 | 5 · Separate approval | Read-only shadow pilot | Select one service team and one existing alert channel. Review minimization, access isolation, retention and exit first. Reconcile coverage, end-to-end latency percentiles, delivery rate and review outcomes. Stop the agent and verify service independence. |
 

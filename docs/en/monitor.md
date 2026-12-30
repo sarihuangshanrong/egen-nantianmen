@@ -15,7 +15,16 @@ node scripts/agent.mjs --input examples/audit.ndjson --state "$HOME/.nantianmen-
 
 Obtain data approval before integration. For a trial, point `--input` at a sanitized audit copy and use a fresh private `--state` directory. Use one reader per directory. Omit `--port` to disable HTTP. Otherwise the console binds only to `127.0.0.1` and refreshes every two seconds. `/healthz` indicates process availability only. `/api/status` returns source health, the latest 100 alert groups and 50 recent profiles. The console has no authentication. Disable it on shared hosts and do not forward its port.
 
-## Input contract
+## Task evidence
+
+`--tasks` runs the bundled synthetic tasks. For separate inputs supply the task snapshot via `--intents`. Events cannot provide their own expected values. A changed snapshot requires replay into fresh state. See [system design](design.md) for event contracts, parent links, revisions and failure modes.
+
+```sh
+node scripts/agent.mjs --tasks --state "$HOME/.nantianmen-tasks" --once
+node scripts/agent.mjs --input examples/tasks.ndjson --intents examples/intents.json --state "$HOME/.nantianmen-copy" --once
+```
+
+## Volume input contract v1
 
 Supply one newline-terminated UTF-8 JSON object per line, up to 4096 bytes, in a regular append-only file. This example records an operation already performed upstream.
 

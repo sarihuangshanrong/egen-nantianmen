@@ -21,7 +21,7 @@ Start with the roadmap to find the next task. For current behavior and limits, s
 | [Offline replay](en/replay.md) | [离线回放](zh-CN/replay.md) | Input format and evidence gaps · 输入格式与证据缺口 |
 | [Project proposal](en/charter.md) | [立项提案](zh-CN/charter.md) | Goals and hypotheses · 项目目标和待验证假设 |
 | [Product requirements](en/product.md) | [产品需求](zh-CN/product.md) | User outcomes and requirements · 用户目标与需求编号 |
-| [System design](en/design.md) | [系统设计](zh-CN/design.md) | Delegation, decisions and receipts · 委托、决策与回执 |
+| [System design](en/design.md) | [系统设计](zh-CN/design.md) | Runtime, task links and failure boundaries · 运行边界、任务链与失效模式 |
 | [Emergency controls](en/emergency.md) | [应急指令](zh-CN/emergency.md) | Authority, isolation and recovery · 权限、隔离与恢复 |
 | [Evaluation plan](en/evaluation.md) | [验证计划](zh-CN/evaluation.md) | Evidence and experiments · 测试证据和对照实验 |
 | [Threat research](en/intelligence.md) | [攻击情报](zh-CN/intelligence.md) | Dated sources and limitations · 事件来源与证据边界 |
@@ -31,5 +31,6 @@ Start with the roadmap to find the next task. For current behavior and limits, s
 - [Contributing](../CONTRIBUTING.md) · [贡献指南](../CONTRIBUTING.md#中文贡献指南)
 - [Security policy](../SECURITY.md) · [安全政策](../SECURITY.md#中文安全政策)
 - [Offline tests · 离线测试](../examples/contract.test.mjs) · [MIT License · 许可证](../LICENSE)
+- [Monitoring architecture](assets/monitor.drawio.svg) · [旁路监测架构](assets/monitor.zh-CN.drawio.svg) · [Task evidence](assets/task-evidence.drawio.svg) · [任务链判定](assets/task-evidence.zh-CN.drawio.svg)
 - [Archived gateway proposal](assets/architecture.drawio.svg) · [早期网关方案存档](assets/architecture.zh-CN.drawio.svg) · Editable in draw.io / 可在 draw.io 中编辑
 - [Logo · 透明标志](assets/logo.png) · [Banner · 项目横幅](assets/banner.png)

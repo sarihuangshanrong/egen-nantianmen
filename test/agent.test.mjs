@@ -65,3 +65,22 @@ test("A running process reads a later audit append without business callbacks / 
   }
   assert.fail("Agent stopped before reading the append");
 });
+
+test("Task CLI emits 3 distinct outcomes and persists them / 三种结论与重启恢复", t => {
+  const state = fixture(t);
+  const run = (...args) => spawnSync(process.execPath, ["scripts/agent.mjs", "--state", state, "--once", ...args],
+    { cwd, encoding: "utf8" });
+  const read = () => {
+    const result = run("--tasks");
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim().split("\n").map(JSON.parse);
+  };
+  const first = read().filter(row => row.type === "chain");
+  assert.deepEqual(first.map(row => row.verdict), ["aligned", "review", "unknown"]);
+  assert.deepEqual(first[1].path.map(e => e.id), ["01", "02", "03", "04"]);
+  assert.equal(first[2].missing, "02");
+  const second = read();
+  assert.equal(second.filter(row => row.type === "chain").length, 0);
+  assert.equal(second.at(-1).chains.length, 3);
+  assert.equal(run("--tasks", "--intents", "examples/intents.json").status, 2);
+});

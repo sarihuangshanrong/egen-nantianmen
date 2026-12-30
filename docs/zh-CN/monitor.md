@@ -15,7 +15,16 @@ node scripts/agent.mjs --input examples/audit.ndjson --state "$HOME/.nantianmen-
 
 生产接入前先取得数据授权。在预演中将 `--input` 改成脱敏审计副本路径，换用新的专属 `--state` 目录。每个目录只运行一个读取进程。省略 `--port` 不启动 HTTP。指定端口后，仅监听 `127.0.0.1`，首页每两秒刷新。`/healthz` 只表示进程可响应，`/api/status` 返回来源、最近 100 组告警和 50 组近期基线。没有登录鉴权，共享主机请禁用 HTTP，不要把端口转发给其他人。
 
-## 输入契约
+## 任务链输入
+
+`--tasks` 使用仓库内的合成任务。接入自备副本时，通过 `--intents` 单独传入工单快照，不能让事件自己声明预期值。更换快照须在新状态目录完整重放。事件格式、父子约束、修订和故障处理详见[系统设计](design.md)。
+
+```sh
+node scripts/agent.mjs --tasks --state "$HOME/.nantianmen-tasks" --once
+node scripts/agent.mjs --input examples/tasks.ndjson --intents examples/intents.json --state "$HOME/.nantianmen-copy" --once
+```
+
+## 计量输入契约 v1
 
 每行一条 UTF-8 JSON，换行结束，每条最多 4096 字节。使用普通追加文件。以下示例是上游已执行的操作。
 

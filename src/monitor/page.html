@@ -41,6 +41,24 @@ th,td{text-align:left;padding:12px 18px;border-top:1px solid var(--line)}
 th{font-weight:500;color:var(--sub);font-size:13px;background:var(--panel)}
 td:nth-last-child(-n+2){font-family:var(--mono)}
 @media(max-width:850px){#columns{grid-template-columns:1fr}.brand{font-size:17px}.brand img{width:33px}.stats{gap:12px}.stat{flex-basis:40%}th,td{padding:9px 6px;font-size:12px}table{table-layout:fixed}}
+#lineage{margin-bottom:20px}
+#taskArea{display:grid;grid-template-columns:minmax(240px,26%) minmax(0,1fr);border-top:1px solid var(--line)}
+#taskList{max-height:450px;overflow:auto;border-right:1px solid var(--line)}
+#taskList .entry:first-child{border-top:0}
+#taskProof{padding:20px;min-width:0}
+#taskProof .block{padding:0}
+#taskProof p{margin:12px 0;color:var(--sub)}
+#taskProof ol{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;gap:18px}
+#taskProof li{position:relative;border:1px solid var(--edge);border-radius:7px;padding:12px;background:var(--panel)}
+#taskProof li:not(:first-child):before{content:"→";position:absolute;left:-17px;top:40%;color:var(--cyan)}
+#taskProof li small,#taskProof li b{display:block}
+#taskProof li b{margin:6px 0}
+#taskProof li small{font-family:var(--mono)}
+#taskProof span{display:block;margin-top:8px}
+#taskProof table{table-layout:fixed}
+.aligned{color:var(--aqua)}.unknown{color:var(--amber)}.review{color:var(--red)}
+@media(max-width:940px){#taskArea{grid-template-columns:1fr}#taskList{max-height:220px;border-right:none;border-bottom:1px solid var(--line)}}
+@media(max-width:680px){#taskProof ol{grid-template-columns:1fr}#taskProof li:not(:first-child):before{content:"↓";left:45%;top:-21px}#taskProof{padding:14px}}
 </style>
 <script src="/app.js" defer></script>
 </head>
@@ -50,6 +68,11 @@ td:nth-last-child(-n+2){font-family:var(--mono)}
 <div class="heading"><div><div class="eyebrow">AUDIT MONITOR</div><h1 data-en="Agent monitoring">旁路监测</h1></div>
 <div><div id="mode"></div><div id="pulse" role="status">…</div></div></div>
 <div class="stats" id="stats"></div>
+<section id="lineage" hidden>
+<div class="block"><h2 data-en="Task lineage">任务链复核</h2><small data-en="Latest 50 deliveries · Per-call access reported by source">最近 50 笔交付 · 单步许可由上游报告</small></div>
+<p id="coverage" class="meta" style="padding:0 20px 16px"></p>
+<div id="taskArea"><div id="taskList"></div><div id="taskProof" aria-live="polite"></div></div>
+</section>
 <div id="columns">
 <section><div class="block"><h2 data-en="Recent alerts">近期告警</h2><small data-en="5 min groups · Latest 100">5 分钟合并 · 最近 100 组</small></div><div id="alerts"></div></section>
 <aside><div class="eyebrow" data-en="EVIDENCE">告警证据</div><div id="evidence"></div></aside>
