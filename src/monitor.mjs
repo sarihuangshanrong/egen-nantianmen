@@ -2,6 +2,7 @@
 import { constants, closeSync, fstatSync, lstatSync, mkdirSync, openSync, readSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { deliveryStatus, outbox } from "./delivery.mjs";
 import { lineage } from "./lineage.mjs";
 import { fields } from "./fields.mjs";
 
@@ -65,7 +66,9 @@ export function monitor({ input, state, intents = [] }) {
   const directory = lstatSync(state);
   if (!directory.isDirectory() || (directory.mode & 0o077)) throw new Error("Use a private state directory (0700)");
   const file = resolve(join(state, "monitor.sqlite"));
-  if ([file, file + "-journal", file + "-wal", file + "-shm"].includes(path)) throw new Error("Input overlaps state");
+  for (const base of [file, resolve(state, "inbox.sqlite")]) {
+    if ([base, base + "-journal", base + "-wal", base + "-shm"].includes(path)) throw new Error("Input overlaps state");
+  }
   const existing = lstatSync(file, { throwIfNoEntry: false });
   if (existing && (!existing.isFile() || existing.nlink !== 1)) throw new Error("Unsafe state file");
   const db = new DatabaseSync(file);
@@ -95,6 +98,7 @@ export function monitor({ input, state, intents = [] }) {
     db.close();
     throw error;
   }
+  const enqueue = outbox(db);
   const save = db.prepare("INSERT OR REPLACE INTO checkpoint VALUES(1,?)");
   const known = db.prepare("SELECT body FROM seen WHERE tenant=? AND id=?");
   const remember = db.prepare("INSERT INTO seen VALUES(?,?,?)");
@@ -168,6 +172,7 @@ export function monitor({ input, state, intents = [] }) {
       const dirty = new Map();
       for (const line of lines) consume(line, cursor, notices, dirty);
       chains.flush(dirty, cursor, notices);
+      enqueue(notices, Date.now());
       if (lines.length || JSON.stringify(cursor) !== JSON.stringify(load())) save.run(JSON.stringify(cursor));
       db.exec("COMMIT");
       available = true;
@@ -186,6 +191,7 @@ export function monitor({ input, state, intents = [] }) {
       age < -60000 ? "clock_skew" : age > 300000 ? "stale" : "current";
     return {
       status, accepted, invalid, duplicates, rotations, pendingBytes, lastAt,
+      delivery: deliveryStatus(db, now),
       chains: chains.recent(), coverage: chains.coverage(cursor),
       alerts: recent.all().map(row => JSON.parse(row.data)),
       profiles: active.all().map(row => {

@@ -15,7 +15,7 @@
 | [Collector](../../src/monitor.mjs) | File cursor, source health, validation and scoped deduplication. | Malformed rows increment invalid counts. Silence, rotation and unread tails can hide activity. Independent processes can still contend for disk. Set limits and monitor separately before a pilot. |
 | [Lineage analysis](../../src/lineage.mjs) | Trace deliveries to their roots. Check continuity before comparing intent. | Gaps, conflicts, cycles and excessive depth yield unknown. Statistical baselines cannot grant permissions. |
 | SQLite and [local console](../../src/monitor/page.html) | One local transaction commits the cursor, events, reverse dependencies, latest verdicts and metrics. The read-only UI polls state. | Single host and writer. No multi-user authentication, automatic retention or cross-host recovery. Tenant correlation keys do not provide access isolation. |
-| On-call team · Notification delivery | Standard output streams changes. The status endpoint lists recent results. | Exit between commit and output can lose a notification. The outbox, retries, acknowledgments and enterprise receiver in the diagram remain planned. |
+| On-call team · [Local delivery](../../src/delivery.mjs) | Commit notifications with read progress. A separate process stores the latest revision in another SQLite database and returns a matching receipt. | Standard output can lose notifications. Both databases share a host failure domain. Enterprise delivery is unverified. |
 
 ## Input contract v2
 
@@ -39,7 +39,7 @@ The [file contract](monitor.md) still applies. Mixed streams keep `v1` volume an
 1. Trace a delivery backward within a single tenant and task for up to 32 nodes including both endpoints. Check artifact, identity continuity and timestamps. Equal timestamps are allowed. Temporal proximity alone cannot create an edge.
 2. Compare a complete path against the approved `initiator`, `artifact` and `recipient`. Return `aligned` for agreement, `review` for a specific deviation or `unknown` for insufficient evidence. Observed recipients on partial paths remain visible without attributing the whole chain. Agreement does not prove that a ticket is correct or all behavior is safe.
 3. Publish only the final state of each read batch. A reverse index includes missing parents. Late evidence recomputes only dependent deliveries. Conflicting content for an ID invalidates dependent conclusions. Retries cannot clear a conflict.
-4. Standard output emits `type=chain` with tenant, task, delivery ID, `revision`, `previous`, evidence and differences. Consumers replace by version within that triple. Only `review` indicates drift on a complete path. Investigate `unknown` as a data quality gap. The database retains latest results. Full revision history and reliable delivery remain open.
+4. Standard output emits `type=chain` with tenant, task, delivery ID, `revision`, `previous`, evidence and differences. Consumers replace by version within that triple. Only `review` indicates drift on a complete path. Investigate `unknown` as a data quality gap. The database retains latest results. Full revision history and enterprise delivery remain open.
 
 [Regression controls](../../test/lineage.test.mjs) change only the recipient on an otherwise identical path. Removing the middle delegation must suspend attribution even when another task has a matching event at the same time. The monitor cannot independently detect an internally consistent fabrication by a source.
 

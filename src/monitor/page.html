@@ -59,6 +59,12 @@ td:nth-last-child(-n+2){font-family:var(--mono)}
 .aligned{color:var(--aqua)}.unknown{color:var(--amber)}.review{color:var(--red)}
 @media(max-width:940px){#taskArea{grid-template-columns:1fr}#taskList{max-height:220px;border-right:none;border-bottom:1px solid var(--line)}}
 @media(max-width:680px){#taskProof ol{grid-template-columns:1fr}#taskProof li:not(:first-child):before{content:"↓";left:45%;top:-21px}#taskProof{padding:14px}}
+#inbox{margin-bottom:20px;padding:15px 20px}
+#inbox .block{padding:0}
+#inbox h2{font-size:15px}
+#inboxSummary{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:9px;color:var(--sub);font-size:14px}
+#inboxSummary b{margin-left:8px;color:var(--text);font:500 15px var(--mono)}
+#legacy{margin-top:8px;color:var(--amber)}
 </style>
 <script src="/app.js" defer></script>
 </head>
@@ -68,6 +74,10 @@ td:nth-last-child(-n+2){font-family:var(--mono)}
 <div class="heading"><div><div class="eyebrow">AUDIT MONITOR</div><h1 data-en="Agent monitoring">旁路监测</h1></div>
 <div><div id="mode"></div><div id="pulse" role="status">…</div></div></div>
 <div class="stats" id="stats"></div>
+<section id="inbox">
+<div class="block"><h2 data-en="Notification delivery · Local test inbox">告警投递 · 本机模拟收件端</h2><small id="worker"></small></div>
+<div id="inboxSummary"></div><small id="legacy" hidden></small>
+</section>
 <section id="lineage" hidden>
 <div class="block"><h2 data-en="Task lineage">任务链复核</h2><small data-en="Latest 50 deliveries · Per-call access reported by source">最近 50 笔交付 · 单步许可由上游报告</small></div>
 <p id="coverage" class="meta" style="padding:0 20px 16px"></p>

@@ -107,6 +107,30 @@ function showChains(chains) {
   buttons.find(b => b.dataset.id === focused)?.focus({ preventScroll: true });
 }
 
+function showDelivery(d) {
+  const label = {
+    unseen: t("未见收件进程轮询", "No worker poll observed"),
+    stale: t("收件进程超过 15 秒未轮询", "No worker poll for over 15s"),
+    recent: t("近期有收件轮询", "Recent worker poll")
+  };
+  el("worker").className = offline || d.worker !== "recent" ? "unknown" : "";
+  el("worker").textContent = offline ? t("状态未知", "Status unknown") : label[d.worker] + " · " + time(d.lastPoll);
+  const items = [
+    [t("待确认", "Pending"), d.pending],
+    [t("最久等待", "Oldest pending"), d.pending ? d.oldestPendingSeconds + "s" : "—"],
+    [t("本机已确认", "Local receipts"), d.confirmed],
+    [t("旧版已被取代", "Superseded"), d.superseded],
+    [t("重试次数", "Retries"), d.retries]
+  ];
+  el("inboxSummary").replaceChildren(...items.map(([title, value]) => {
+    const cell = node("span", title);
+    cell.append(node("b", value));
+    return cell;
+  }));
+  el("legacy").hidden = !d.legacy;
+  el("legacy").textContent = t("启用队列前的历史结果，送达情况未知 ", "Before upgrade, delivery unknown · ") + d.legacy;
+}
+
 function render() {
   if (!latest) return;
   const { checkedAt, status, mode, accepted, duplicates, invalid, pendingBytes, alerts, profiles, lastAt, rotations } = latest;
@@ -119,7 +143,8 @@ function render() {
   el("pulse").dataset.quiet = offline || status !== "current";
   el("pulse").textContent = offline ? t("连接中断 · 显示上次快照", "Disconnected · Last snapshot") : state[status];
   el("source").textContent = t("最近轮询 ", "Last poll ") + time(checkedAt) + t("　末条事件 ", " · Last event ") + time(lastAt) + t("　轮转 ", " · Rotations ") + rotations + t("　重复事件 ", " · Duplicates ") + duplicates;
-  const fingerprint = JSON.stringify({ ...latest, checkedAt: null, en });
+  showDelivery(latest.delivery);
+  const fingerprint = JSON.stringify({ ...latest, delivery: null, checkedAt: null, en });
   if (painted === fingerprint) return;
   painted = fingerprint;
   const chains = latest.chains ?? [];
