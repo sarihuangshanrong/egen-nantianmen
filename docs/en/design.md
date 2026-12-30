@@ -2,6 +2,12 @@
 
 **English** · [简体中文](../zh-CN/design.md) · [Documentation](../README.md)
 
+> **Current scope** · The independent monitoring agent reads audit copies, learns baselines and alerts continuously. Applications never wait for it. Inline authorization, gateways, isolation and power controls below are historical research outside current deployment requirements. See the [integration guide](monitor.md) and [roadmap](../../ROADMAP.md).
+
+**Active data flow** · Application audit export → read-only copy → incremental parsing → local SQLite transaction for cursor, deduplication, baselines and alerts → standard output and optional loopback console. There is no callback into the request path.
+
+## Archived proposal
+
 **Status** · Version 0.1 proposal. There is no production integration. Each interface describes a responsibility. Deployment depends on where control is possible.
 
 [Product requirements](product.md) · [Emergency controls](emergency.md) · [Evaluation](evaluation.md)

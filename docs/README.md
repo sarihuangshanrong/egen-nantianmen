@@ -6,14 +6,15 @@
 
 [English home](../README.md) · [中文首页](../README.zh-CN.md)
 
-Start with the roadmap to find the next task. For the current behavior and its limits, see the evaluation plan.
+Start with the roadmap to find the next task. For current behavior and limits, see the [monitoring guide](en/monitor.md).
 
-想参与开发，请先看路线图。想核实当前已经验证了什么，请看验证计划。
+想参与开发，请先看路线图。当前可用能力和限制见[接入手册](zh-CN/monitor.md)。
 
 | English | 简体中文 | Scope · 内容 |
 | --- | --- | --- |
 | [Roadmap](../ROADMAP.md) | [开发路线图](../ROADMAP.zh-CN.md) | Milestones and acceptance criteria · 里程碑与验收条件 |
 | [Delivery plan](../ROADMAP.md#delivery-plan) | [持续推进计划](../ROADMAP.zh-CN.md#持续推进计划) | Next outcomes and review cadence · 近期交付与复盘节奏 |
+| [Monitoring agent](en/monitor.md) | [旁路监测接入](zh-CN/monitor.md) | Current runtime, audit fields and alerts · 当前运行方式、审计字段与告警 |
 | [Observer report](en/observer.md) | [只读交付报告](zh-CN/observer.md) | Decisions and outcome evidence · 规则判断与结果证据 |
 | [Console and administration UI](en/interface.md) | [控制台与管理台设计规范](zh-CN/interface.md) | Shared theme, interaction and accessibility · 共享主题、交互与无障碍 |
 | [Denial trends](en/trends.md) | [拒绝比例变化](zh-CN/trends.md) | Volume, retries and uncertain comparisons · 流量、重试与未知结果 |
@@ -30,5 +31,5 @@ Start with the roadmap to find the next task. For the current behavior and its l
 - [Contributing](../CONTRIBUTING.md) · [贡献指南](../CONTRIBUTING.md#中文贡献指南)
 - [Security policy](../SECURITY.md) · [安全政策](../SECURITY.md#中文安全政策)
 - [Offline tests · 离线测试](../examples/contract.test.mjs) · [MIT License · 许可证](../LICENSE)
-- [Target architecture](assets/architecture.drawio.svg) · [目标架构图](assets/architecture.zh-CN.drawio.svg) · Editable in draw.io / 可在 draw.io 中编辑
+- [Archived gateway proposal](assets/architecture.drawio.svg) · [早期网关方案存档](assets/architecture.zh-CN.drawio.svg) · Editable in draw.io / 可在 draw.io 中编辑
 - [Logo · 透明标志](assets/logo.png) · [Banner · 项目横幅](assets/banner.png)

@@ -2,6 +2,8 @@
 
 **English** · [简体中文](../zh-CN/emergency.md) · [Documentation](../README.md)
 
+> **Current scope** · The independent monitoring agent reads audit copies, learns baselines and alerts continuously. Applications never wait for it. Inline authorization, gateways, isolation and power controls below are historical research outside current deployment requirements. See the [integration guide](monitor.md) and [roadmap](../../ROADMAP.md).
+
 **Egen Nantianmen 0.1 · Design and tabletop exercise** · The following are descriptions of authorized decisions. All identifiers are fictional. There are no executable commands or connections to devices, networks or power controllers.
 
 ## 1. Who has the final say?

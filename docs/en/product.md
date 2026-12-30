@@ -2,6 +2,12 @@
 
 **English** · [简体中文](../zh-CN/product.md) · [Documentation](../README.md)
 
+> **Current scope** · The independent monitoring agent reads audit copies, learns baselines and alerts continuously. Applications never wait for it. Inline authorization, gateways, isolation and power controls below are historical research outside current deployment requirements. See the [integration guide](monitor.md) and [roadmap](../../ROADMAP.md).
+
+**Acceptance** · Stopping the monitor requires no application rerouting. On-call staff can trace tenant, workload, operation, baseline and event IDs. Lost visibility must be explicit. Alerts do not establish compromise or enforcement.
+
+## Archived proposal
+
 **Egen Nantianmen 0.1 · Draft** · [Proposal](charter.md) · [Design](design.md) · [Emergency controls](emergency.md) · [Evaluation](evaluation.md)
 
 > Yesterday a business owner promised that only one partner could receive a document. Today the team added an agent that can delegate work. No alert fired. Does the promise still hold?

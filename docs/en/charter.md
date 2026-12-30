@@ -2,6 +2,10 @@
 
 **English** · [简体中文](../zh-CN/charter.md) · [Documentation](../README.md)
 
+> **Current scope** · The independent monitoring agent reads audit copies, learns baselines and alerts continuously. Applications never wait for it. Inline authorization, gateways, isolation and power controls below are historical research outside current deployment requirements. See the [integration guide](monitor.md) and [roadmap](../../ROADMAP.md).
+
+## Archived proposal
+
 **Version 0.1 · December 29, 2026 · Draft for discussion**
 
 **Proposed decision.** Start a feasibility study. Test whether a lesson from one incident still protects a changed environment. No production integration, release date or prevention rate has been promised.
@@ -81,7 +85,7 @@ Existing firewalls, SIEM, identity systems, endpoint protection and model router
 | Working assumption | Business owners control changes to limits. Start with synthetic data and no production authority. Require separate approval to restore networking. See [emergency controls](emergency.md). |
 | Confirmed | The GitHub description, README, core documents and acceptance guidance support English and Simplified Chinese with the same identifiers, evidence and limits on authority. |
 | Confirmed | The project uses the [MIT License](../../LICENSE). Use the [private reporting channel](../../SECURITY.md) for suspected vulnerabilities. |
-| Confirmed | Target self-hosted Core, Agent, Gateway and Console components. Assign Observer, Guardian or Autonomous authority per integration. See [deployment modes](../../ROADMAP.md#deployment-modes). |
+| Superseded | Deploy an independent monitoring agent and route alerts to existing response procedures. See [deployment modes](../../ROADMAP.md#deployment-modes). |
 | Open | Pilot organization, available evidence, operating regions, production stack, budget and grants per environment. |
 
 Start the next review with one question. **If an unfamiliar way of working appears tomorrow, how would we know that yesterday's promise has stopped holding?** Use the [evaluation plan](evaluation.md) to decide where to invest.

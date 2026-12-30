@@ -2,57 +2,27 @@
 
 **English** · [简体中文](ROADMAP.zh-CN.md) · [Project home](README.md) · [Documentation](docs/README.md)
 
-**Current state** · The [12 decision examples](examples/contract.test.mjs) and [replay tests](test/replay.test.mjs) pass. [Three synthetic interfaces](examples/queue.json) share the same decision logic. The [single-host ledger](docs/en/replay.md#replay-across-processes) passes concurrency and restart tests. [Receipt review](docs/en/replay.md#review-receipt-disputes) passes offline checks. The [bilingual Observer console](docs/en/observer.md) traces decisions to offline evidence. [Window comparisons](docs/en/trends.md) separate volume changes from changes in policy denials. The [intelligence replay](docs/en/intelligence.md#replay-corrections-offline) traces corrections and retractions. The portable HTML works offline. Container execution is still pending.
-
-M0 through M5 describe the proposed order of work. Change a milestone's status when the acceptance criteria are met and evidence is available. Release dates and versions remain open.
-
-| Milestone | Status | Deliverable | Acceptance criteria |
-| --- | --- | --- | --- |
-| M0 · Decision examples | Complete | Bilingual design and synthetic cases V01–V12 | Local runs are reproducible and each test documents its limits |
-| M1 · Offline replay | Complete | Versioned events, a standalone decision module, a replay command and step-by-step explanations | Identical inputs yield the same decisions, reasons, balances and gaps. Missing receipts never count as prevention |
-| M2 · Multiple channels | Complete in simulation | Two independent synthetic adapters, durable reservations, receipt reconciliation and a held-out channel | Equivalent rules survive a new channel without changing core logic. Concurrency, restarts, revocation and reordered receipts produce no double counting |
-| M3 · Evaluate AI assistance | Offline calibration | Read-only analysis, proposed fixes, independent blind testing and a three-way comparison | Measure benefits with equal evidence and authority. Report failures, unknowns, disruption, review time and cost separately |
-| M4 · Read-only pilot | Requires authorization | Minimal approved event access, a coverage inventory and comparisons with actual outcomes | No actions dispatched. Verify gaps, latency, retention, exit procedures and independent evidence |
-| M5 · Limited response | Requires separate approval | Temporary limits on individual tasks, expiry, manual takeover and recovery drills | Verify that other tasks remain unaffected, revoked rights stay revoked, and disconnection and rollback are independently checked |
+**Goal** · Give on-call teams continuous, traceable alerts without changing how applications handle requests. See the [monitoring guide](docs/en/monitor.md) for current limits. No production pilot has run.
 
 ## Delivery plan
 
-**Near-term goal** · A business owner can run a synthetic demo with one command, distinguish policy denials from confirmed outcomes and unknowns, and trace each result to its evidence. The initial Observer is read-only and offline.
-
-| Order | Deliverable | Acceptance criteria |
+| Order | Deliverable | Acceptance evidence |
 | --- | --- | --- |
-| 1 · Verified | Receipt review | In the [reordered example](examples/reconcile.json), missing evidence keeps the grant frozen. After review an excess is denied, legitimate work completes and a separate grant remains unaffected. |
-| 2 · Verified | Third interface for M2 | The [queue tests](test/queue.test.mjs) cover legitimate delivery, excess, recipient change, incomparable units, observation only and retries without changing core logic. |
-| 3 · Verified | [Read-only Observer report](docs/en/observer.md) | Reproduce decisions, confirmed outcomes, pending reservations and disputes. Link each to a source and event. Never count a denial as prevention without execution evidence. |
-| 4 · Verified | [Offline Console demo](docs/en/observer.md) | Start from a clean copy with one command and inspect bilingual results for legitimate, prohibited and missing-evidence cases. No credentials, network requests or actions. |
-| 5a · Verified | [Compare synthetic windows](docs/en/trends.md) | Separate volume from the denial share, remove retries and withhold comparisons where evidence is missing. |
-| 5b · Verified | [Corrections to intelligence](test/intelligence.test.mjs) | Deduplicate attributed offline reports, trace corrections to the affected claims and verify that independent conclusions and normal controls survive. |
-| 6a · Verified locally | [Portable demo](docs/en/observer.md#package-the-standalone-page) | Open the standalone file offline, inspect corrections and windows, export evidence and clean up. |
-| 6b · Config checked | [Compose rehearsal](examples/compose.yaml) | With a local image and engine, verify generation, exit, output parity and cleanup. |
-| 6c · Verified locally | [M3 offline scoring rehearsal](docs/en/evaluation.md#m3-offline-scoring-rehearsal) | Freeze 12 pairs in three families, scoring rules and read-only budgets. All 12 legitimate tasks finished on time. Outcomes of all 12 prohibited requests remain unknown. |
-| 6d · Verified locally | [Review candidate changes](docs/en/evaluation.md#review-candidate-changes) | Three manual proposals produced one false admission, two false denials and eight unsupported prevention claims respectively. The rules stayed unchanged. |
-| 6e · Verified locally | [Verify a metering correction](docs/en/evaluation.md#verify-a-metering-correction) | Using the declared format restored timely completion from 12/14 to 14/14 with no false admissions. All 14 prohibited outcomes remain unknown. |
-| 6f · Next offline | Check missing or conflicting format evidence | Withhold a conclusion for ambiguous readings. Show the evidence gap and verify that unrelated jobs still complete. |
+| 1 · Single host verified | [Continuous ingestion](scripts/agent.mjs), [baselines and alerts](src/monitor.mjs) | A [running process](test/agent.test.mjs) detects an append. Restart resumes. Duplicates, malformed rows and other tenants do not train this profile. Tested on synthetic data only. |
+| 2 · Next | Reliable delivery and process health | Use a local test receiver to exercise exit after commit, downtime, retries and lost acknowledgments. Deduplicate by stable alert ID. Report undelivered count, oldest backlog age and lost records. |
+| 3 · Planned | Existing enterprise audit pipelines | Map sanitized application and tool audit formats, units and privileges. Make gaps visible across rotation, backlog, truncation, reordering and full disks. Set storage limits and retention. |
+| 4 · Planned | Triage and continuous learning | Separate tickets, false alarms and unknowns by tenant. Replay business peaks and rare anomalies. Compare false alarms per shift, detection lag and review time. Keep high-risk events out of automatic learning. |
+| 5 · Separate approval | Read-only shadow pilot | Select one service team and one existing alert channel. Review minimization, access isolation, retention and exit first. Reconcile coverage, end-to-end latency percentiles, delivery rate and review outcomes. Stop the agent and verify service independence. |
 
-Select one reproducible gap per iteration. Record user outcomes before and after, remaining uncertainty and the next check. Fix unauthorized actions, disrupted work and false success claims first. Reprioritize every four accepted increments. Continue offline when live access lacks authorization. If no useful hypothesis remains, stop changing code and document why.
-
-**First four increments** · The command, two adapters, local shared ledger and receipt review are reproducible. A frozen ledger previously hid which operation needed review. Users can now trace the dispute and verify recovery. This made transfer the next question to test. Real identity checks, multi-host consistency and production response remain unverified.
-
-**Increments five through eight** · A queue adapter reused the decision core. Observer and its offline console now distinguish denials from proven outcomes. The window comparison shows that twice as many denials can reflect volume alone. A repeated log initially hid a missing check in a later window. A regression test now keeps that share unknown. Prioritize corrections to evidence before packaging. No live attack detection or AI benefit has been demonstrated.
-
-**Increments nine through twelve** · The map now traces simulated denials to individual events. An observation on the same channel clears the warning. Independent sources keep two assessments supported after withdrawal. The standalone file brings both reviews together while keeping unrelated examples out of custom traces. Prioritize frozen evaluation controls over additional visual work. Check container execution separately when a local runtime is available.
+Deliver one reproducible improvement at a time. Review priorities every four cycles. Cycles 13–16 exposed false denials and the limits of offline scoring. Prioritize missing notifications. The earlier 6b container and 6f metering experiments move to the research backlog.
 
 ## Deployment modes
 
-The [target architecture](docs/en/design.md) is self-hosted. **Core** makes decisions and reconciles receipts. **Gateway** enforces approved rules at the point of action. **Agent** observes changes. **Console** handles review, approval and takeover. The AI proposes changes for replay and review. It has no authority to approve its own proposals.
+Applications and existing controls run independently. Nantianmen consumes audit copies and alerts on-call teams. Isolation, power decisions and approvals remain with separately authorized enterprise processes. The monitor has no enforcement privileges. Model assistance requires separate evaluation.
 
-| Mode | What users can do | Evidence required before use |
-| --- | --- | --- |
-| Observer | Review exposures, missing evidence and simulated decisions without changing live work | Use synthetic events first. A read-only pilot requires M4 approval and a documented way to disconnect. |
-| Guardian | Enforce selected approved rules at a verified checkpoint | M5 approval per scope. Demonstrate enforcement and legitimate completion independently, including rollback. |
-| Autonomous | Allow bounded responses to changing risk within a preapproved scope | Separate authorization, time limits, independent checks and human takeover. Network isolation requires N1–N6. Physical power-off always requires a person. |
+## Historical replay research
 
-Modes describe authority per integration. Adding a connector or completing a milestone cannot automatically increase authority. The first packaging target is a single-host Docker Compose demo with synthetic inputs. Kubernetes and multi-node operation require separate validation.
+The findings below apply only to the [offline lab](docs/en/observer.md). Admissions, denials and reservations are simulated decisions and grant no monitoring privileges.
 
 ## Evidence for M2
 

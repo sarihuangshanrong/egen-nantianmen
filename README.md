@@ -4,28 +4,36 @@
 
 [Documentation](docs/README.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
 
-**Egen Nantianmen** is an open-source project for defending against external attacks and unauthorized actions by internal AI agents. One business rule follows a task across tools, channels and delegated work.
+**Egen Nantianmen is an out-of-band monitoring agent for enterprise security teams.** It continuously reads copies of existing audit events, learns baselines per tenant, workload and operation, and surfaces anomalies and evidence gaps for investigation.
 
-**Available today** · Review synthetic activity in a bilingual, offline Observer console. Replay can share a ledger across processes on one host. No live traffic is connected.
+Business calls keep their existing route. Nantianmen never forwards requests, grants permissions or blocks operations. An outage can create a monitoring gap while business traffic continues.
 
-## Target architecture
+## Architecture
 
-![Agent reports observations to Core. Console supplies human approvals. Gateway checks requests with Core before they reach business resources.](docs/assets/architecture.drawio.svg)
-
-In the planned self-hosted system, **Gateway** checks permissions and limits with **Core** before a request takes effect. **Agent** gathers runtime evidence and receipts. AI proposals go through isolated replay and human approval in **Console**.
-
-[System design](docs/en/design.md) · [Observer, Guardian and Autonomous modes](ROADMAP.md#deployment-modes)
-
-## Try it locally
-
-Run one command from the repository root with Node.js 22.15 or later. No packages or API keys are required.
-
-```sh
-node scripts/console.mjs
+```mermaid
+flowchart LR
+  subgraph business["Existing infrastructure"]
+    A["External entry / Internal agent"] --> B["Application"] --> C["Tools / Data"]
+  end
+  B -.Async audit copy.-> D["Read-only NDJSON"]
+  subgraph monitor["Nantianmen · Independent process"]
+    D --> E["Tail and deduplicate"] --> F["Learn and detect"] --> G["Group alerts"]
+    E --> H["Source health"]
+  end
+  G --> I["Local console / JSON output"]
+  H --> I
 ```
 
-Open the printed file URL. Select event 03 to see why a request for 50 copies exceeded the remaining 40. Switch between four examples, review the original events or export the report.
+## Run the monitor
 
-Open **Intelligence** to see which conclusions lose support after a correction. The page also compares denial shares across three synthetic windows.
+Use Node.js 22.15 or later. No model keys are required. This command reads only the synthetic audit copy bundled with the repository.
 
-[Observer guide](docs/en/observer.md) · [Replay your own synthetic records](docs/en/replay.md) · [Review candidate changes](docs/en/evaluation.md#review-candidate-changes) · [Run the tests](CONTRIBUTING.md)
+```sh
+node scripts/agent.mjs --demo --state "$HOME/.nantianmen-demo" --port 18761
+```
+
+Open the [local console](http://127.0.0.1:18761/), switch to English and select **Volume spike**. In `audit-0019` the support agent exported 216 rows against a median of 24. Use the event ID to verify the job and its recipient. A deviation alone cannot establish data loss.
+
+**Current stage** · Single-host engineering trial. Continuous file ingestion, checkpoints, rolling medians, upstream denial alerts and source health are available. Enterprise collectors, reliable delivery, multi-user access controls and model analysis remain open.
+
+[Input and operations guide](docs/en/monitor.md) · [Acceptance plan](ROADMAP.md#delivery-plan) · [Offline replay lab](docs/en/observer.md)

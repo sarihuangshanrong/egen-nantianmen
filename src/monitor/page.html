@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>南天门 · Audit monitor</title>
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/theme.css">
+<style>
+body{overflow-wrap:anywhere}
+main{width:min(1420px,100%);margin:auto;padding:28px var(--gutter)}
+header button{border:1px solid var(--edge);padding:6px 13px;border-radius:6px}
+.brand img{width:45px;height:45px;object-fit:contain}
+.block,.heading,.entry,.stats{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.heading{margin-bottom:20px}
+small,.meta{color:var(--sub);font-size:13px}
+#mode{color:var(--amber);font-weight:500}
+#pulse{color:var(--aqua)}#pulse[data-quiet=true]{color:var(--amber)}
+#pulse::before{content:"●";margin-right:7px}
+.stats,section,aside{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.stats{padding:17px 20px;gap:18px;margin-bottom:20px}
+.stat{flex:1 1 120px}
+.stat b{display:block;font:500 23px/1.4 var(--mono);margin-top:3px}
+#columns{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(330px,1fr);gap:20px}
+section,aside{min-width:0;overflow:hidden}
+.block,aside,section>p{padding:18px 20px}
+#alerts{max-height:460px;overflow:auto}
+.entry{width:100%;padding:18px 20px;text-align:left;border-top:1px solid var(--line)}
+.entry:hover{background:var(--panel)}
+.entry[aria-pressed=true]{background:var(--raised);box-shadow:inset 3px 0 var(--aqua)}
+.entry strong,.entry small{display:block}.entry small{margin-top:4px}
+.deny{color:var(--amber)}.spike{color:var(--red)}
+#evidence h2{margin:12px 0}
+#evidence p{color:var(--sub);font-size:14px}
+#evidence dl{display:grid;grid-template-columns:1fr 2fr;gap:9px;padding:15px 0;font-size:13px}
+dt{color:var(--muted)}dd{text-align:right}
+#evidence .action{border-top:1px solid var(--line);padding-top:13px;color:var(--aqua)}
+#learning{margin:20px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:12px 18px;border-top:1px solid var(--line)}
+th{font-weight:500;color:var(--sub);font-size:13px;background:var(--panel)}
+td:nth-last-child(-n+2){font-family:var(--mono)}
+@media(max-width:850px){#columns{grid-template-columns:1fr}.brand{font-size:17px}.brand img{width:33px}.stats{gap:12px}.stat{flex-basis:40%}th,td{padding:9px 6px;font-size:12px}table{table-layout:fixed}}
+</style>
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="masthead"><div class="brand"><img src="/logo.png" alt=""><strong>Egen</strong> Nantianmen</div><button id="language" type="button">English</button></header>
+<main>
+<div class="heading"><div><div class="eyebrow">AUDIT MONITOR</div><h1 data-en="Agent monitoring">旁路监测</h1></div>
+<div><div id="mode"></div><div id="pulse" role="status">…</div></div></div>
+<div class="stats" id="stats"></div>
+<div id="columns">
+<section><div class="block"><h2 data-en="Recent alerts">近期告警</h2><small data-en="5 min groups · Latest 100">5 分钟合并 · 最近 100 组</small></div><div id="alerts"></div></section>
+<aside><div class="eyebrow" data-en="EVIDENCE">告警证据</div><div id="evidence"></div></aside>
+</div>
+<section id="learning"><div class="block"><h2 data-en="Behavior baselines">行为基线</h2><small data-en="Recent 50 profiles · Up to 21 samples each">最近 50 组 · 每组至多 21 条样本</small></div>
+<table><thead><tr><th data-en="Tenant">租户</th><th data-en="Workload">工作负载</th><th data-en="Operation">操作</th><th data-en="Samples">样本数</th><th data-en="Median rows">记录数中位值</th></tr></thead><tbody id="profiles"></tbody></table></section>
+<p class="meta" id="source"></p>
+</main>
+</body>
+</html>

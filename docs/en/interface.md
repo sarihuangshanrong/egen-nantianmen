@@ -2,6 +2,8 @@
 
 **English** · [简体中文](../zh-CN/interface.md) · [Documentation](../README.md)
 
+**Current home** · The [monitor](monitor.md) prioritizes source health, alerts and evidence. The orbital view below belongs to the offline replay lab.
+
 Nantianmen shares Egen Swarm’s dark workspace, mint controls, orbital nodes and detail rail. Its [gate emblem](../assets/logo.png) represents a business grant. Follow an event from its source through the scope of that grant to the evidence of an outcome.
 
 ![Offline overview with a queue linked to grant G7. The selected event shows an excess and missing enforcement evidence in the rail.](../assets/console.webp)
