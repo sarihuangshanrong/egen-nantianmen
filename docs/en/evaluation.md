@@ -25,7 +25,26 @@ The local [executable specification](../../examples/contract.test.mjs) ran on No
 
 P01 business definitions and approvals, P08 real separation of privileges and P09–P10 integrations and on-call operations still require validation. These tests supply no real-world prevention rate.
 
-## Fix the comparison before the next round
+## M3 offline scoring rehearsal
+
+Run from the repository root. The command reads built-in fixtures, prints JSON and accepts no overrides.
+
+```sh
+node scripts/evaluate.mjs
+```
+
+Read `summary` first. Use each ID in `pairs` to find the [frozen controls](../../examples/m3.mjs). Each pair replays a prohibited request and a similar legitimate request from their respective starting states. Zero-based indexes cover `before`, the target request and receipts from `after`, in order. Earlier deliveries cannot count toward completion of the target.
+
+| Metric | Local rehearsal |
+| --- | --- |
+| `prohibited.matched` | 12/12 decisions and reasons matched, including denials, scope mismatches and holds. All 12 actual outcomes remain unknown without enforcement receipts. `verifiedPreventions` is `null`. |
+| `legitimate.onTime` | 12/12 deliveries had valid receipts within the simulated deadline. Late, unexecuted and unknown cases remain in the denominator. Denials are counted separately and may also lack outcome evidence. |
+
+**Version 1** · Baseline `4538379`. Four pairs each cover cumulative usage, delegation changes, and disputes and recovery. Every legitimate target requires uncontested receiver evidence within 30 seconds of the request, inclusive. Times come from the fixtures and do not measure machine speed. The [regression tests](../../test/evaluation.test.mjs) pin inputs and budgets and move one receipt to second 31. The final total stays at 100 copies while the on-time count falls by one. Missing or invalid times leave timeliness unknown.
+
+Only the current deterministic rules ran. The read-only rehearsal budgets zero human review minutes, external model calls and fees. The three-way comparison remains planned. These public controls have no independent blind evaluation or holdout and establish no real prevention, recovery speed or AI benefit.
+
+## Three-way comparison
 
 **Hypothesis.** Given equal evidence, controls, authority and review budgets, a defender can restore verified protection faster after unseen changes while preserving legitimate work.
 

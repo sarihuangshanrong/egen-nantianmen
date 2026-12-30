@@ -29,7 +29,8 @@ M0 through M5 describe the proposed order of work. Change a milestone's status w
 | 5b · Verified | [Corrections to intelligence](test/intelligence.test.mjs) | Deduplicate attributed offline reports, trace corrections to the affected claims and verify that independent conclusions and normal controls survive. |
 | 6a · Verified locally | [Portable demo](docs/en/observer.md#package-the-standalone-page) | Open the standalone file offline, inspect corrections and windows, export evidence and clean up. |
 | 6b · Config checked | [Compose rehearsal](examples/compose.yaml) | With a local image and engine, verify generation, exit, output parity and cleanup. |
-| 6c · Next offline | M3 preparation | Freeze controls, metrics and authority budgets. Defer AI benefit claims until independent blind testing. |
+| 6c · Verified locally | [M3 offline scoring rehearsal](docs/en/evaluation.md#m3-offline-scoring-rehearsal) | Freeze 12 pairs in three families, scoring rules and read-only budgets. All 12 legitimate tasks finished on time. Outcomes of all 12 prohibited requests remain unknown. |
+| 6d · Next offline | M3 candidate review | Replay hand-written synthetic proposals with equal evidence and authority. Expose incorrect admissions, false denials and unknowns. Retain the option to keep the current rules. |
 
 Select one reproducible gap per iteration. Record user outcomes before and after, remaining uncertainty and the next check. Fix unauthorized actions, disrupted work and false success claims first. Reprioritize every four accepted increments. Continue offline when live access lacks authorization. If no useful hypothesis remains, stop changing code and document why.
 
