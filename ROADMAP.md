@@ -11,7 +11,7 @@ M0 through M5 describe the proposed order of work. Change a milestone's status w
 | M0 · Decision examples | Complete | Bilingual design and synthetic cases V01–V12 | Local runs are reproducible and each test documents its limits |
 | M1 · Offline replay | Complete | Versioned events, a standalone decision module, a replay command and step-by-step explanations | Identical inputs yield the same decisions, reasons, balances and gaps. Missing receipts never count as prevention |
 | M2 · Multiple channels | Complete in simulation | Two independent synthetic adapters, durable reservations, receipt reconciliation and a held-out channel | Equivalent rules survive a new channel without changing core logic. Concurrency, restarts, revocation and reordered receipts produce no double counting |
-| M3 · Evaluate AI assistance | Planned | Read-only analysis, proposed fixes, independent blind testing and a three-way comparison | Measure benefits with equal evidence and authority. Report failures, unknowns, disruption, review time and cost separately |
+| M3 · Evaluate AI assistance | Offline calibration | Read-only analysis, proposed fixes, independent blind testing and a three-way comparison | Measure benefits with equal evidence and authority. Report failures, unknowns, disruption, review time and cost separately |
 | M4 · Read-only pilot | Requires authorization | Minimal approved event access, a coverage inventory and comparisons with actual outcomes | No actions dispatched. Verify gaps, latency, retention, exit procedures and independent evidence |
 | M5 · Limited response | Requires separate approval | Temporary limits on individual tasks, expiry, manual takeover and recovery drills | Verify that other tasks remain unaffected, revoked rights stay revoked, and disconnection and rollback are independently checked |
 
@@ -30,7 +30,8 @@ M0 through M5 describe the proposed order of work. Change a milestone's status w
 | 6a · Verified locally | [Portable demo](docs/en/observer.md#package-the-standalone-page) | Open the standalone file offline, inspect corrections and windows, export evidence and clean up. |
 | 6b · Config checked | [Compose rehearsal](examples/compose.yaml) | With a local image and engine, verify generation, exit, output parity and cleanup. |
 | 6c · Verified locally | [M3 offline scoring rehearsal](docs/en/evaluation.md#m3-offline-scoring-rehearsal) | Freeze 12 pairs in three families, scoring rules and read-only budgets. All 12 legitimate tasks finished on time. Outcomes of all 12 prohibited requests remain unknown. |
-| 6d · Next offline | M3 candidate review | Replay hand-written synthetic proposals with equal evidence and authority. Expose incorrect admissions, false denials and unknowns. Retain the option to keep the current rules. |
+| 6d · Verified locally | [Review candidate changes](docs/en/evaluation.md#review-candidate-changes) | Three manual proposals produced one false admission, two false denials and eight unsupported prevention claims respectively. The rules stayed unchanged. |
+| 6e · Next offline | Verify a useful correction | Simulate a field changing meaning. Compare the old and corrected mappings against known controls. Restore legitimate work without new admissions or lost unknowns. |
 
 Select one reproducible gap per iteration. Record user outcomes before and after, remaining uncertainty and the next check. Fix unauthorized actions, disrupted work and false success claims first. Reprioritize every four accepted increments. Continue offline when live access lacks authorization. If no useful hypothesis remains, stop changing code and document why.
 

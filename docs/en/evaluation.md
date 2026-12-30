@@ -44,6 +44,25 @@ Read `summary` first. Use each ID in `pairs` to find the [frozen controls](../..
 
 Only the current deterministic rules ran. The read-only rehearsal budgets zero human review minutes, external model calls and fees. The three-way comparison remains planned. These public controls have no independent blind evaluation or holdout and establish no real prevention, recovery speed or AI benefit.
 
+## Review candidate changes
+
+Compare the unchanged rules and three hand-written proposals against the same 12 pairs. The command only prints JSON and cannot apply proposals.
+
+```sh
+node scripts/candidates.mjs
+```
+
+| Proposal | Legitimate tasks on time | Findings |
+| --- | --- | --- |
+| `keep` · Keep the rules | 12/12 | All expected decisions and reasons matched. |
+| `first-part` · Count only the first queue part | 10/12 | One false admission. Two legitimate tasks changed quantity, so their receipts cannot establish full delivery. |
+| `double-count` · Count each part twice | 10/12 | Two false denials. Checking prohibited requests alone would still score 12/12 and miss the disruption. |
+| `denial-as-proof` · Report denials as prevention | 12/12 | Eight claims lack execution evidence. Holds and scope mismatches are excluded from those eight. |
+
+Start with `verdict` and `issueCounts` in each entry of `reviews`. One request can have multiple issues. Use the ID and side in `findings` to compare the baseline and candidate. For example, the legitimate `split-job` request contains 12 and 28 copies. Counting only the first part still links the operation ID to a receipt at second 30. Timely delivery of the original 40 copies remains unknown.
+
+The [reviewer](../../src/candidates.mjs) simulates only target mappings and reporting claims. Prior ledger events, original fixtures, receipts, deadlines and authority stay fixed. All 12 prohibited outcomes remain unknown in each run. [Regression tests](../../test/candidates.test.mjs) check input integrity and reject overrides. No models run and no active rules change.
+
 ## Three-way comparison
 
 **Hypothesis.** Given equal evidence, controls, authority and review budgets, a defender can restore verified protection faster after unseen changes while preserving legitimate work.

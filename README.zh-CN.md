@@ -28,4 +28,4 @@ node scripts/console.mjs
 
 打开「情报复核」，查看通报更正后哪些结论失去依据，并比较三个合成时间窗口的拒绝比例。
 
-[Observer 使用指南](docs/zh-CN/observer.md) · [回放自己的合成记录](docs/zh-CN/replay.md) · [运行测试](CONTRIBUTING.md#中文贡献指南)
+[Observer 使用指南](docs/zh-CN/observer.md) · [回放自己的合成记录](docs/zh-CN/replay.md) · [复核候选修正](docs/zh-CN/evaluation.md#复核候选修正) · [运行测试](CONTRIBUTING.md#中文贡献指南)

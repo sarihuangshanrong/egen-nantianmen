@@ -28,4 +28,4 @@ Open the printed file URL. Select event 03 to see why a request for 50 copies ex
 
 Open **Intelligence** to see which conclusions lose support after a correction. The page also compares denial shares across three synthetic windows.
 
-[Observer guide](docs/en/observer.md) · [Replay your own synthetic records](docs/en/replay.md) · [Run the tests](CONTRIBUTING.md)
+[Observer guide](docs/en/observer.md) · [Replay your own synthetic records](docs/en/replay.md) · [Review candidate changes](docs/en/evaluation.md#review-candidate-changes) · [Run the tests](CONTRIBUTING.md)
