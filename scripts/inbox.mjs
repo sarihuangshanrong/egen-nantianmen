@@ -1,6 +1,6 @@
 // Run separately from the collector. No remote destinations or network calls.
 import { parseArgs } from "node:util";
-import { openQueue, localInbox, dispatch, deliveryStatus } from "../src/delivery.mjs";
+import { openQueue, localInbox, dispatch, hasDue, deliveryStatus } from "../src/delivery.mjs";
 
 process.umask(0o077);
 const { values: { state, once } } = parseArgs({ options: {
@@ -14,13 +14,11 @@ const db = openQueue(state);
 const inbox = localInbox(state);
 function tick() {
   dispatch(db, inbox.receive);
+  if (!once) setTimeout(tick, hasDue(db) ? 5 : 1000);
 }
+tick();
 if (once) {
-  tick();
   console.log(JSON.stringify(deliveryStatus(db)));
   inbox.close();
   db.close();
-} else {
-  tick();
-  setInterval(tick, 1000);
 }

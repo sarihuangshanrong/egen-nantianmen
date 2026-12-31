@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { DatabaseSync } from "node:sqlite";
 import { monitor } from "../src/monitor.mjs";
-import { dispatch, localInbox } from "../src/delivery.mjs";
+import { dispatch, hasDue, localInbox } from "../src/delivery.mjs";
 
 const root = new URL("../", import.meta.url);
 const tasks = readFileSync(new URL("examples/tasks.ndjson", root), "utf8").trim().split("\n").map(JSON.parse);
@@ -161,4 +161,50 @@ test("Worker freshness is distinct from a delivery receipt / 心跳不能证明�
   assert.equal(d.worker, "stale");
   assert.equal(d.pending, 2);
   assert.equal(d.confirmed, 0);
+});
+
+test("Catch-up respects backoff and serves a due retry ahead of newer arrivals", t => {
+  const { agent, db, inbox, append } = setup(t);
+  t.mock.timers.enable({ apis: ["Date"], now: 10000 });
+  assert.equal(hasDue(db), false);
+  append(...tasks.slice(4, 8));
+  agent.poll();
+  const start = Date.now();
+  dispatch(db, () => { throw Error("offline"); }, start);
+  assert.equal(hasDue(db, start + 999), false);
+  assert.equal(hasDue(db, start + 1000), true);
+  const add = batch => {
+    append(...Array.from({ length: 40 }, (_, i) => ({ ...tasks.at(-1), task: batch + "-" + i })));
+    agent.poll();
+  };
+  add("first");
+  const due = db.prepare("SELECT due FROM outbox WHERE attempts=1").get().due;
+  assert.equal(due, start + 1000);
+  assert.equal(dispatch(db, inbox.receive, due), 32);
+  assert.equal(hasDue(db, due), true);
+  t.mock.timers.tick(1010);
+  add("second");
+  assert.equal(dispatch(db, inbox.receive, due + 10), 32);
+  assert.equal(inbox.list().filter(row => row.verdict === "review").length, 1);
+  assert.equal(agent.view().delivery.retries, 1);
+  assert.equal(dispatch(db, inbox.receive, due + 20), 17);
+  assert.equal(hasDue(db, due + 20), false);
+  assert.equal(inbox.list().length, 81);
+});
+
+test("An inbox reader holding a lock leaves work pending until the next due retry", t => {
+  const { agent, db, inbox, append, state } = setup(t);
+  append(...tasks.slice(4, 8));
+  agent.poll();
+  const reader = new DatabaseSync(join(state, "inbox.sqlite"), { readOnly: true });
+  const start = Date.now();
+  try {
+    reader.exec("BEGIN; SELECT * FROM inbox");
+    assert.equal(dispatch(db, inbox.receive, start), 0);
+    assert.equal(agent.view().delivery.pending, 1);
+    assert.equal(inbox.list().length, 0);
+  } finally { reader.close(); }
+  assert.equal(dispatch(db, inbox.receive, start + 1000), 1);
+  assert.equal(inbox.list().length, 1);
+  assert.equal(agent.view().delivery.retries, 1);
 });

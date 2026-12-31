@@ -55,6 +55,11 @@ function atomic(db, work) {
   }
 }
 
+// Pending entries in backoff are not work for the next catch-up batch.
+export function hasDue(db, now = Date.now()) {
+  return !!db.prepare("SELECT 1 FROM outbox WHERE due<=? LIMIT 1").get(now);
+}
+
 // Reserve a retry BEFORE the call. No monitor lock is held during delivery.
 // One worker per state directory. A crash leaves the item eligible again.
 export function dispatch(db, receive, now = Date.now()) {
@@ -113,6 +118,8 @@ export function openQueue(state) {
 
 export function localInbox(state) {
   const db = new DatabaseSync(privateFile(state, "inbox.sqlite"));
+  // A brief read of the local inbox should not cost a full retry interval.
+  db.exec("PRAGMA busy_timeout=5");
   db.exec(`CREATE TABLE IF NOT EXISTS inbox (id TEXT PRIMARY KEY, revision INTEGER, body TEXT)`);
   const latest = db.prepare("SELECT revision,body FROM inbox WHERE id=?");
   const store = db.prepare("INSERT OR REPLACE INTO inbox VALUES(?,?,?)");

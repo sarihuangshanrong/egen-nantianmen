@@ -6,7 +6,7 @@
 
 ## Run
 
-The first command reads existing data and exits. The second reads up to 64 KiB per second from a specified file. Both use the [same synthetic input](../../examples/audit.ndjson) with separate state. Check port availability first. Stop with Ctrl+C.
+The first command reads existing data and exits. The second stays running and reads up to 64 KiB per batch. When the cursor advances and more input lies beyond the buffer, it waits 5 ms before reading again. It waits one second when caught up, left with a partial line or unable to read. Both use the [same synthetic input](../../examples/audit.ndjson) with separate state. Check port availability first. Stop with Ctrl+C.
 
 ```sh
 node scripts/agent.mjs --demo --state "$HOME/.nantianmen-demo" --once
@@ -75,10 +75,28 @@ node scripts/inbox.mjs --state "$HOME/.nantianmen-tasks"
 
 Use fresh state for the task sample. Expect two pending notifications before starting the receiver and two local receipts with zero pending afterward. First-time matches stay quiet. Reviews, unknowns, later revisions and the first hit per volume alert group enter the queue. Source health still uses standard output and the status endpoint only.
 
-- The [outbox](../../src/delivery.mjs) commits with the cursor. Attempt up to 32 due records per second with backoff from 1 to 2 to 4 seconds, capped at 60 seconds. Add `--once` for one batch. Entries remain pending without a matching ID and revision.
+- The [outbox](../../src/delivery.mjs) commits with the cursor. Attempt up to 32 due records per batch. Wait 5 ms if more are due or one second otherwise. The inbox database allows about 5 ms for brief lock contention. Failures back off from 1 to 2 to 4 seconds, capped at 60 seconds. Add `--once` for one batch. Entries remain pending without a matching ID and revision.
 - The receiver stores the latest revision per identity in `inbox.sqlite`. A volume group uses tenant and first event ID. A task uses tenant, task and delivery ID. Replays of a revision do not duplicate effects. Older arrivals count as `superseded`. Local receipts count notification versions, not distinct incidents or human reads.
 - Inspect `delivery` on `/api/status`. Oldest age starts at enqueue. A poll older than 15 seconds is stale. Use independent process supervision. Pre-upgrade results count as `legacy` with no inferred delivery or automatic resend. Stop both processes before backup or cleanup of their shared state directory.
 - [Failure tests](../../test/delivery.test.mjs) cover abnormal exit, rollback, lost and mismatched receipts and reordering. Local receipts attest only to a receiver commit. Enterprise transport, host recovery and automatic reconciliation after inbox loss remain open. Limit trial duration and monitor backlog disk usage.
+
+## Backlog drill with running workers
+
+Run `node scripts/monitor-lag.mjs`. Add `--smoke` for one trial per group. The [drill](../../scripts/monitor-lag.mjs) runs three independent collector and receiver pairs in parallel with synthetic data and temporary directories. Each pair processes 20 successive appends. Each append ends with an approved delivery and a recipient deviation. The next append waits for all local acknowledgments.
+
+Timing starts when the append completes. Detection ends when the observer reads the committed finding on stdout. Receipt ends when the observer sees that deviation in the inbox database, checked about every 10 ms. Each detection must take at most 1,500 ms and each receipt at most 3,000 ms. A missed deadline or failed reconciliation yields a nonzero exit status.
+
+| Input ahead of the pair | Detection P95 / max (ms) | Local receipt P95 / max (ms) | Trials over 200 ms (detection / receipt) |
+| --- | --- | --- | --- |
+| None | 970 / 972 | 1,011 / 1,013 | 20 / 20 |
+| 6,800 routine records, about 1 MiB | 1,140 / 1,151 | 2,012 / 2,012 | 20 / 20 |
+| 64 deliveries missing a parent, each generating an unknown notification | 969 / 984 | 1,091 / 1,091 | 16 / 20 |
+
+With the same 20 trials per group on `65e147a`, the empty group met both deadlines. The 1 MiB group missed both deadlines in all 20 trials, with P95 detection at 17,038 ms and receipt at 18,035 ms. The 64-unknown group missed 18 receipt deadlines with P95 at 3,013 ms.
+
+The table shows one local Node 22.20 run after the change. All 60 approved deliveries avoided false alarms, all 60 deviations reached the inbox and all 1,280 unknowns survived. There were no duplicate confirmations, retries or remaining backlog. In the 1 MiB group, the collector and receiver used 1,471 and 102 ms of cumulative CPU time. Peak RSS was about 63 and 43 MiB respectively. Both databases together occupied about 17 MiB. Catch-up concentrates CPU and disk activity.
+
+Timing depends on polling phase and host load. The drill excludes sustained overload and upstream export lag. No receipt arrived within 200 ms. Enterprise delivery, human response and enforcement remain unmeasured. No prevention or avoided loss can be inferred.
 
 ## Failure boundaries
 

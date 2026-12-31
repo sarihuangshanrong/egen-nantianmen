@@ -84,3 +84,17 @@ test("Task CLI emits 3 distinct outcomes and persists them / 三种结论与重�
   assert.equal(second.at(-1).chains.length, 3);
   assert.equal(run("--tasks", "--intents", "examples/intents.json").status, 2);
 });
+
+test("Running workers catch up without dropping unknowns or notifying on a match", () => {
+  const run = spawnSync(process.execPath, ["scripts/monitor-lag.mjs", "--smoke"],
+    { cwd, encoding: "utf8", timeout: 35000 });
+  assert.equal(run.status, 0, run.stderr + run.stdout);
+  const results = JSON.parse(run.stdout);
+  assert.deepEqual(results.map(r => r.mode), ["empty", "audit", "notifications"]);
+  assert.ok(results[1].minPrefixBytes >= 1024 * 1024);
+  for (const r of results) {
+    const unknown = r.mode === "notifications" ? 64 : 0;
+    assert.deepEqual([r.trials, r.aligned, r.review, r.unknown, r.confirmed], [1, 1, 1, unknown, unknown + 1]);
+    assert.equal(r.duplicateReceipts + r.duplicateFindings + r.pending + r.pendingBytes, 0);
+  }
+});

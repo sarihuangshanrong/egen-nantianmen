@@ -51,9 +51,11 @@ function readBatch(path, cursor) {
       cursor.skipping = false;
       start = end + 1;
     }
+    // pendingBytes alone includes a short unterminated line at EOF.
+    const more = start > 0 && cursor.offset + count < stat.size;
     cursor.offset += start;
     cursor.pendingBytes = Math.max(0, stat.size - cursor.offset);
-    return lines;
+    return { lines, more };
   } finally {
     closeSync(fd);
   }
@@ -107,6 +109,7 @@ export function monitor({ input, state, intents = [] }) {
   const archive = db.prepare("INSERT OR REPLACE INTO alerts VALUES(?,?,?)");
   const recent = db.prepare("SELECT data FROM alerts ORDER BY updated DESC LIMIT 100");
   const active = db.prepare("SELECT scope,data FROM profiles ORDER BY updated DESC LIMIT 50");
+  let backlog = false;
   let available = false;
   let sampledAt = null;
   let closed = false;
@@ -156,19 +159,21 @@ export function monitor({ input, state, intents = [] }) {
   }
 
   function poll() {
+    backlog = false;
     sampledAt = null;
     db.exec("BEGIN IMMEDIATE");
     try {
       const cursor = load();
       if (cursor.path !== path) throw new Error("Source changed");
-      let lines;
+      let batch;
       try {
-        lines = readBatch(path, cursor);
+        batch = readBatch(path, cursor);
       } catch {
         available = false;
         db.exec("ROLLBACK");
         return [];
       }
+      const { lines } = batch;
       const notices = [];
       const dirty = new Map();
       for (const line of lines) consume(line, cursor, notices, dirty);
@@ -176,6 +181,7 @@ export function monitor({ input, state, intents = [] }) {
       enqueue(notices, Date.now());
       if (lines.length || JSON.stringify(cursor) !== JSON.stringify(load())) save.run(JSON.stringify(cursor));
       db.exec("COMMIT");
+      backlog = batch.more;
       available = true;
       if (!cursor.pendingBytes && !cursor.skipping) sampledAt = Date.now();
       return notices;
@@ -204,7 +210,7 @@ export function monitor({ input, state, intents = [] }) {
     };
   }
   return {
-    poll, view,
+    poll, view, hasBacklog: () => backlog,
     handoff: route => chains.handoff(route, sampledAt),
     assess: (route, leaf, packet) => chains.assess(route, leaf, packet, sampledAt),
     close() { if (!closed) db.close(); closed = true; }

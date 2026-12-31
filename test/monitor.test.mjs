@@ -124,3 +124,28 @@ test("Unreadable feeds recover without mixing sources / 来源恢复与状态隔
   assert.equal(again.view().rotations, 1);
   assert.equal(again.view().accepted, 6);
 });
+
+test("Fast polling needs unread input beyond the buffer, not a partial tail or a stale cursor", t => {
+  const { input, open, send } = setup(t);
+  const agent = open();
+  agent.poll();
+  assert.equal(agent.hasBacklog(), false);
+  send(...Array.from({ length: 950 }, (_, i) => event(i)));
+  const tail = JSON.stringify(event(951, { result: "denied" }));
+  appendFileSync(input, tail);
+  agent.poll();
+  assert.equal(agent.hasBacklog(), true);
+  renameSync(input, input + ".old");
+  agent.poll();
+  assert.ok(agent.view().pendingBytes > 0);
+  assert.equal(agent.hasBacklog(), false);
+  renameSync(input + ".old", input);
+  agent.poll();
+  assert.equal(agent.hasBacklog(), true);
+  agent.poll();
+  assert.equal(agent.view().pendingBytes, Buffer.byteLength(tail));
+  assert.equal(agent.hasBacklog(), false);
+  appendFileSync(input, "\n");
+  assert.equal(agent.poll()[0].id, "evt-951");
+  assert.equal(agent.hasBacklog(), false);
+});

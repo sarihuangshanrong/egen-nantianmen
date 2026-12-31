@@ -41,6 +41,7 @@ function tick() {
   const current = JSON.stringify([status, invalid, rotations]);
   if (current !== previous) emit({ type: "source", status, invalid, rotations, pendingBytes, accepted, duplicates });
   previous = current;
+  if (!once) setTimeout(tick, agent.hasBacklog() ? 5 : 1000);
 }
 
 function dashboard() {
@@ -85,7 +86,4 @@ if (once) {
   emit({ type: "snapshot", ...snapshot });
   if (snapshot.status === "unavailable") process.exitCode = 1;
   agent.close();
-} else {
-  if (port) dashboard();
-  setInterval(tick, 1000);
-}
+} else if (port) dashboard();
